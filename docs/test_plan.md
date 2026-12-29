@@ -1,0 +1,50 @@
+# Kế hoạch kiểm thử C01
+
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Toàn bộ ca có trạng thái ban đầu `NOT_RUN` vì Prompt 02 mới thiết kế tài liệu. Kiểm tra tài liệu và tính tay chưa thay cho chạy kiểm thử trên sản phẩm.
+
+## Bộ dữ liệu dùng lại
+
+Mỗi ca nạp lại bộ dữ liệu sạch ban đầu hoặc bản sao dữ liệu nguồn dành riêng cho ca đó. Bổ sung lịch ngày bao phủ tháng 1–3/2026, khóa sản phẩm hợp lệ và `customer_id` giả lập nếu cần. Chỉ thêm dữ liệu khác khi ca nêu rõ. Tiền trong các bảng tính bằng VND.
+
+| Bộ | Dữ liệu và kết quả tính tay |
+| --- | --- |
+| **A — O01 một dòng, tính tiền** | O01 `COMPLETED`, ngày `2026-01-10`, `Miền Bắc`. `L01` thuộc sản phẩm `P01`, danh mục `Điện gia dụng`, số lượng 2, giá bán 100.000, giá vốn đơn vị 60.000, chiết khấu cả dòng 10.000. `R01` trả 1 đơn vị ngày `2026-01-20`, hoàn 95.000. Sau trả cùng kỳ, doanh thu 95.000, giá vốn ròng 60.000, lãi 35.000 và 1 đơn. |
+| **B — O01 hai dòng, kiểm tra cấp độ và đếm đơn** | Bộ độc lập, chỉ có một đơn O01 `COMPLETED` ngày `2026-01-10`, `Miền Bắc`, không có lượt trả. `L11`: `P01` thuộc `Điện gia dụng`, số lượng 1, giá bán 70.000, giá vốn 40.000, chiết khấu 0. `L12`: `P02` thuộc `Đồ bếp`, số lượng 1, giá bán 50.000, giá vốn 30.000, chiết khấu 0. Tổng 2 dòng, 1 đơn, doanh thu 120.000. |
+| **C — Một dòng trả hai lượt** | Bản sao bộ A, thêm `R02` cho `L01`, trả 1 đơn vị ngày `2026-02-05`, hoàn 95.000. Hai lượt trả dùng đủ 2 đơn vị đã bán. Doanh thu gốc 190.000 xuất hiện một lần. Tổng qua hai tháng có doanh thu thuần, giá vốn ròng và lợi nhuận đều bằng 0, số đơn bằng 1. |
+
+## Ca bắt buộc
+
+| Mã | Yêu cầu | Tình huống theo đề | Dữ liệu đầu vào và thao tác | Kết quả mong đợi | Minh chứng cần thu | Trạng thái |
+| --- | --- | --- | --- | --- | --- | --- |
+| TC01 | US01 | Tệp đủ cột | Nạp bộ A với đủ trường của năm bảng, chạy bước tiếp nhận. | Đọc được. Báo cáo thể hiện đã kiểm tra lược đồ và khóa. | Danh sách cột, số dòng đã đọc và báo cáo tiếp nhận. | `NOT_RUN` |
+| TC02 | US01 | Thiếu `order_id` | Xóa cột `order_id` khỏi tệp `orders` của bộ A, chạy từ bước tiếp nhận. | Báo lỗi, không tổng hợp. | Thông báo nêu rõ cột thiếu và nhật ký dừng trước tổng hợp. | `NOT_RUN` |
+| TC03 | US02 | `line_id` lặp | Thêm một bản sao `L12` trong bộ B rồi chạy kiểm tra dữ liệu. | Cách ly/khử trùng có ghi nhận. Theo lựa chọn hiện tại, cách ly cả hai bản ghi `L12` và ghi lý do. | Trích dòng bị cách ly, lý do và số lần xuất hiện của khóa trong bảng sạch. | `NOT_RUN` |
+| TC04 | US02 | Sản phẩm không tồn tại | Đổi `product_id` của `L12` trong bộ B thành `P99` chưa có trong `products` rồi kiểm tra. | Cách ly. | Bảng dòng lỗi có `L12`, `P99` và lý do thiếu tham chiếu. | `NOT_RUN` |
+| TC05 | US03 | O01 hai dòng | Nạp bộ B riêng. Truy vấn quan hệ đơn–dòng theo `order_id = O01`. | Hai dòng hàng, một đơn. | Danh sách `L11`, `L12`, số dòng và số `order_id` duy nhất. | `NOT_RUN` |
+| TC06 | US03 | Join `returns` nhiều dòng | Nạp bộ C. Xem các bản ghi theo `line_id = L01` trước tổng hợp. | Không nhân đôi doanh thu gốc. Có một sự kiện bán 190.000 và hai sự kiện trả 95.000 mỗi lượt. | Chi tiết ba sự kiện và tổng doanh thu bán gốc. | `NOT_RUN` |
+| TC07 | US04 | Ví dụ O01 sau trả | Nạp bộ A, tổng hợp doanh thu thuần tháng 1 sau khi có `R01`. | 95.000 đồng. | Chi tiết thu 190.000, hoàn 95.000 và kết quả tháng. | `NOT_RUN` |
+| TC08 | US04 | Đơn hủy | Dùng một đơn `CANCELLED` có dòng bán hợp lệ `qty = 1`, `unit_price = 50.000`, `discount_vnd = 0`. Tổng hợp kỳ của đơn. | Không tính doanh thu. | Dòng đơn hủy trong bảng sạch, truy vết tập bán và tổng doanh thu bằng 0. | `NOT_RUN` |
+| TC09 | US05 | O01 sau trả | Nạp bộ A và tính chỉ số tháng 1. | 35.000 đồng lợi nhuận gộp, 1 đơn. | Giá vốn ròng 60.000, phép tính lợi nhuận và danh sách đơn được đếm. | `NOT_RUN` |
+| TC10 | US05 | Hai dòng cùng O01 | Nạp bộ B riêng. Chọn cả hai danh mục trong tháng 1 rồi đọc số đơn hoàn thành. | Không đếm 2 đơn. Kết quả là 1. | Giá trị KPI, bộ lọc và danh sách `order_id` duy nhất. | `NOT_RUN` |
+| TC11 | US06 | Lọc tháng 1 | Nạp bộ A và chuyển `R01` sang `2026-02-05`. Chọn tháng 1 trên dashboard và chạy SQL độc lập với cùng bộ lọc. | Chỉ số khớp SQL tháng 1. Theo mẫu, doanh thu 190.000, lợi nhuận 70.000, số đơn 1. | Ảnh dashboard có bộ lọc tháng 1 và bảng kết quả SQL. | `NOT_RUN` |
+| TC12 | US06 | Kỳ không có dữ liệu | Nạp bộ A, giữ lịch tháng 3 và chọn tháng 3. | 0 hoặc không có dữ liệu, không lỗi. Giao diện dự kiến hiển thị 0 kèm thông báo kỳ trống. | Ảnh KPI, biểu đồ và thông báo kỳ trống. | `NOT_RUN` |
+| TC13 | US07 | Tổng theo danh mục | Nạp bộ B và đối soát doanh thu tháng 1 theo danh mục, sau đó tính tổng trực tiếp trong cùng phạm vi. | Khớp tổng chung. `70.000 + 50.000 = 120.000`. | Bảng theo danh mục, tổng chung và sai lệch bằng 0. | `NOT_RUN` |
+| TC14 | US07 | Sai lệch 1.000 | Dùng doanh thu tháng 1 của bộ A. Giữ kết quả SQL ở 95.000 và chỉ sửa bản sao kết quả ứng dụng dùng để đối soát thành 96.000. Chạy đối soát. | Báo sai lệch, không đánh dấu đạt. Kết quả đối soát hiển thị `+1.000` đồng và **Không khớp**. | Bản ghi hai đầu vào so sánh, dấu sai lệch, trạng thái đối soát và kết quả ca. | `NOT_RUN` |
+| TC15 | US08 | Câu hỏi khu vực doanh thu cao | Nạp bộ A và thêm O02 hoàn thành trong tháng 1 ở `Miền Nam`, có một dòng mang về 80.000. Chọn tháng 1, tất cả khu vực và danh mục rồi xếp doanh thu thuần. | Có phép tính và bộ lọc. `Miền Bắc` dẫn đầu với 95.000 so với 80.000 của `Miền Nam`. | Trích báo cáo có số liệu, xếp hạng, công thức và phạm vi lọc. | `NOT_RUN` |
+| TC16 | US08 | Không có dữ liệu chi phí | Nạp bộ A với `cost` trống trên `L01`. Xem dashboard và báo cáo tháng 1. | Không tuyên bố lợi nhuận. Doanh thu và số đơn vẫn có thể công bố, kèm cảnh báo thiếu giá vốn. | Ảnh hoặc trích báo cáo có cảnh báo và ô lợi nhuận trống. | `NOT_RUN` |
+
+TC14 kiểm tra khả năng phát hiện sai lệch. Ca kiểm thử được ghi `PASS` khi ứng dụng báo đúng **Không khớp** và sai lệch **+1.000 đồng**. Bản ghi đối soát bị làm lệch vẫn phải mang trạng thái **Không khớp**. Sau ca này, bỏ bản sao có số liệu sửa và kiểm tra lại trên kết quả gốc.
+
+## Ca bổ sung của nhóm
+
+| Mã | Tình huống | Đầu vào và thao tác | Kết quả mong đợi | Minh chứng cần thu | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| BS01 | Hoàn trả khác tháng | Từ bộ A, chuyển `R01` sang `2026-02-05`. Tổng hợp từng tháng rồi gộp cả hai. | Tháng 1 có doanh thu 190.000, giá vốn ròng 120.000, lợi nhuận 70.000, 1 đơn. Tháng 2 lần lượt có −95.000, −60.000, −35.000 và 0 đơn. Gộp hai tháng lần lượt có 95.000, 60.000, 35.000 và 1 đơn. | Hai dòng theo tháng, một dòng tổng và chi tiết ngày sự kiện. | `NOT_RUN` |
+| BS02 | Kỳ chỉ có hoàn trả | Dùng biến thể BS01 và chọn riêng tháng 2 trên dashboard. | Vẫn hiện khoản hoàn −95.000 và lợi nhuận −35.000, đếm 0 đơn. Kỳ có sự kiện nên hiển thị chi tiết lượt trả. | Ảnh dashboard và `R01` trong bảng chi tiết. | `NOT_RUN` |
+| BS03 | Trả nhiều lần | Nạp bộ C. Tổng hợp theo tháng và trên cả hai tháng, sau đó kiểm tra số lượng trả lũy kế của `L01`. | Hai lượt hợp lệ có tổng số lượng trả bằng 2. Tháng 1 có doanh thu 95.000 và tháng 2 có −95.000. Cả kỳ có doanh thu, giá vốn ròng và lợi nhuận bằng 0, số đơn bằng 1. | Danh sách hai `return_id`, số lượng lũy kế và bảng KPI. | `NOT_RUN` |
+| BS04 | Thiếu giá vốn trong một phần dữ liệu | Nạp bộ B, chỉ đặt `L12.cost = NULL`. So sánh bộ lọc cả hai danh mục với riêng `Điện gia dụng`. | Cả hai danh mục có doanh thu 120.000 và 1 đơn, giá vốn và lợi nhuận để trống kèm cảnh báo. Riêng `Điện gia dụng` có doanh thu 70.000, giá vốn 40.000, lợi nhuận 30.000 và 1 đơn. | Hai kết quả theo bộ lọc và cờ thiếu chi phí của `L12`. | `NOT_RUN` |
+| BS05 | Kết hợp thời gian, danh mục và khu vực | Dùng biến thể BS01. Thêm một dòng bán đủ giá vốn vào tháng 2 ở `Miền Nam` thuộc `Điện gia dụng` và một dòng bán đủ giá vốn tháng 2 ở `Miền Bắc` thuộc `Đồ bếp`. Chọn tháng 2, `Điện gia dụng`, `Miền Bắc`. | Chỉ có `R01` khớp cả ba điều kiện. Doanh thu −95.000, giá vốn ròng −60.000, lợi nhuận −35.000, 0 đơn. KPI, biểu đồ, chi tiết và SQL thống nhất. | Ảnh có ba bộ lọc, chi tiết `R01` và bảng SQL cùng tham số. | `NOT_RUN` |
+
+## Ghi kết quả và tái kiểm tra
+
+Mỗi lượt chạy ghi mã ca, phiên bản dữ liệu, dữ liệu hoặc điều kiện đầu vào, thao tác, kết quả mong đợi, kết quả thực tế, trạng thái, SHA phiên bản và đường dẫn minh chứng. Dùng `PASS` khi có bằng chứng đạt, `FAIL` khi kết quả khác mong đợi và `BLOCKED` khi chưa thể thực thi do điều kiện còn thiếu. Với `FAIL` hoặc `BLOCKED`, ghi nguyên nhân hoặc mã lỗi, lưu bằng chứng và bổ sung lượt chạy lại sau khi xử lý. Giữ kết quả trước và sau sửa. Có thể lưu ảnh vào `evidence/screenshots/` và kèm kết quả SQL hoặc log kiểm thử đã loại thông tin nhạy cảm trong hồ sơ bàn giao.

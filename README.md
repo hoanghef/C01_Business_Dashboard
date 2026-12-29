@@ -2,6 +2,14 @@
 
 Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Prompt 01 tạo khung dự án và màn hình Streamlit thông báo chưa có dữ liệu. Pipeline, KPI và các ca kiểm thử TC01–TC16 chưa được triển khai.
 
+## Tài liệu phân tích và thiết kế
+
+- [Yêu cầu, tiêu chí chấp nhận và kế hoạch 20 ngày](docs/requirements.md)
+- [Quy tắc nghiệp vụ và phép tính mẫu O01](docs/business_rules.md)
+- [Từ điển dữ liệu](docs/data_dictionary.md)
+- [Thiết kế mô hình, luồng xử lý và đối soát](docs/design.md)
+- [Kế hoạch kiểm thử và minh chứng](docs/test_plan.md)
+
 ## Cài đặt và chạy trên Windows
 
 Mở PowerShell ở thư mục gốc dự án. Dùng Python 3.13 để tạo môi trường lần đầu. Nếu Python đã được thêm vào `PATH`, xác nhận `python --version` trả về `3.13.x` trước khi chạy. Nếu dùng đường dẫn tuyệt đối, xem [hướng dẫn môi trường](docs/environment.md).
