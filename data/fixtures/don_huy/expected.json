@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC08"
+  ],
+  "metrics_by_period": {
+    "2026-01": {
+      "net_revenue_vnd": 0,
+      "net_cost_vnd": 0,
+      "gross_profit_vnd": 0,
+      "completed_orders": 0
+    }
+  },
+  "note": "Dòng bán có dữ liệu hợp lệ, đơn hủy đóng góp 0 vào KPI."
+}

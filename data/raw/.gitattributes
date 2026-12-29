@@ -1,0 +1,2 @@
+# Giữ nguyên checksum của CSV trên Windows và khi clone.
+*.csv text eol=lf

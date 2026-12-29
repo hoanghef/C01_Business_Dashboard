@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC16"
+  ],
+  "metrics_by_period": {
+    "2026-01": {
+      "net_revenue_vnd": 95000,
+      "net_cost_vnd": null,
+      "gross_profit_vnd": null,
+      "completed_orders": 1
+    }
+  },
+  "warning": "Thiếu dữ liệu giá vốn",
+  "note": "Theo đề xuất, giữ doanh thu và số đơn. Giá vốn ròng và lợi nhuận chưa xác định."
+}

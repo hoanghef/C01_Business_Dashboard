@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC11",
+    "BS01",
+    "BS02"
+  ],
+  "metrics_by_period": {
+    "2026-01": {
+      "net_revenue_vnd": 190000,
+      "net_cost_vnd": 120000,
+      "gross_profit_vnd": 70000,
+      "completed_orders": 1
+    },
+    "2026-02": {
+      "net_revenue_vnd": -95000,
+      "net_cost_vnd": -60000,
+      "gross_profit_vnd": -35000,
+      "completed_orders": 0
+    },
+    "2026-01/2026-02": {
+      "net_revenue_vnd": 95000,
+      "net_cost_vnd": 60000,
+      "gross_profit_vnd": 35000,
+      "completed_orders": 1
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC05",
+    "TC10",
+    "TC13"
+  ],
+  "metrics_by_period": {
+    "2026-01": {
+      "net_revenue_vnd": 120000,
+      "net_cost_vnd": 70000,
+      "gross_profit_vnd": 50000,
+      "completed_orders": 1
+    }
+  },
+  "sale_line_ids": [
+    "L11",
+    "L12"
+  ],
+  "revenue_by_category_vnd": {
+    "Điện gia dụng": 70000,
+    "Đồ bếp": 50000
+  }
+}

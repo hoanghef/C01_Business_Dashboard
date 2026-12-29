@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC02"
+  ],
+  "source_file": "orders.csv",
+  "missing_column": "order_id",
+  "expected": "Báo thiếu cột order_id và dừng trước khi tổng hợp."
+}

@@ -12,6 +12,21 @@ Mỗi ca nạp lại bộ dữ liệu sạch ban đầu hoặc bản sao dữ li
 | **B — O01 hai dòng, kiểm tra cấp độ và đếm đơn** | Bộ độc lập, chỉ có một đơn O01 `COMPLETED` ngày `2026-01-10`, `Miền Bắc`, không có lượt trả. `L11`: `P01` thuộc `Điện gia dụng`, số lượng 1, giá bán 70.000, giá vốn 40.000, chiết khấu 0. `L12`: `P02` thuộc `Đồ bếp`, số lượng 1, giá bán 50.000, giá vốn 30.000, chiết khấu 0. Tổng 2 dòng, 1 đơn, doanh thu 120.000. |
 | **C — Một dòng trả hai lượt** | Bản sao bộ A, thêm `R02` cho `L01`, trả 1 đơn vị ngày `2026-02-05`, hoàn 95.000. Hai lượt trả dùng đủ 2 đơn vị đã bán. Doanh thu gốc 190.000 xuất hiện một lần. Tổng qua hai tháng có doanh thu thuần, giá vốn ròng và lợi nhuận đều bằng 0, số đơn bằng 1. |
 
+Các thư mục dưới `data/fixtures/` chứa bộ CSV độc lập và `expected.json` với kết quả mong đợi. Kỳ dạng `YYYY-MM/YYYY-MM` bao gồm cả hai tháng đầu và cuối.
+
+| Thư mục | Bộ hoặc ca liên quan |
+| --- | --- |
+| `a_o01_cung_thang` | Bộ A, TC01, TC07, TC09 |
+| `b_o01_hai_dong` | Bộ B, TC05, TC10, TC13 |
+| `c_o01_tra_hai_luot` | Bộ C, TC06, BS03 |
+| `o01_tra_khac_thang` | Biến thể bộ A, TC11, BS01, BS02 |
+| `don_huy` | TC08 |
+| `thieu_order_id` | Biến thể bộ A, TC02 |
+| `trung_line_id` | Biến thể bộ B, TC03 |
+| `san_pham_khong_ton_tai` | Biến thể bộ B, TC04 |
+| `thieu_cost` | Biến thể bộ A, TC16 |
+| `ky_trong` | Bộ A với phạm vi kiểm tra tháng 3, TC12 |
+
 ## Ca bắt buộc
 
 | Mã | Yêu cầu | Tình huống theo đề | Dữ liệu đầu vào và thao tác | Kết quả mong đợi | Minh chứng cần thu | Trạng thái |

@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC12"
+  ],
+  "metrics_by_period": {
+    "2026-03": {
+      "net_revenue_vnd": 0,
+      "net_cost_vnd": 0,
+      "gross_profit_vnd": 0,
+      "completed_orders": 0
+    }
+  },
+  "expected": "Kỳ có trong lịch, không có sự kiện và không lỗi."
+}

@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC04"
+  ],
+  "source_file": "lines.csv",
+  "rejected_line_id": "L12",
+  "unknown_product_id": "P99",
+  "expected": "Cách ly L12 với lý do không có sản phẩm P99. Giữ L11."
+}

@@ -1,0 +1,65 @@
+{
+  "dataset_version": "c01-synthetic-v1",
+  "synthetic": true,
+  "seed": 42,
+  "date_range": {
+    "start": "2026-01-01",
+    "end": "2026-03-31"
+  },
+  "tables": {
+    "orders.csv": {
+      "base_rows": 100,
+      "injected_error_rows": 0,
+      "csv_rows": 100,
+      "sha256": "d53cc0b188be96caa9b95eac53c8075ab9622ffccf155d123b7d59b5032f0339"
+    },
+    "lines.csv": {
+      "base_rows": 300,
+      "injected_error_rows": 2,
+      "csv_rows": 302,
+      "sha256": "67d7d16beb07a51d7f856558cfc9d42943c1c2e752f0ac6cdb73ddcb5e7815d3"
+    },
+    "products.csv": {
+      "base_rows": 10,
+      "injected_error_rows": 0,
+      "csv_rows": 10,
+      "sha256": "65cda7765b484a63cda2b3525326f32231f5dff765748fecba765cd939fb8ad3"
+    },
+    "returns.csv": {
+      "base_rows": 22,
+      "injected_error_rows": 1,
+      "csv_rows": 23,
+      "sha256": "b38fa031db3116fb92bc0032bc99d101a0724d41fdc88cf0a3a5b599396913f0"
+    },
+    "calendar.csv": {
+      "base_rows": 90,
+      "injected_error_rows": 0,
+      "csv_rows": 90,
+      "sha256": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626"
+    }
+  },
+  "injected_errors": [
+    {
+      "file": "lines.csv",
+      "csv_line": 302,
+      "record_id": "L_ERR_PRODUCT",
+      "code": "UNKNOWN_PRODUCT",
+      "description": "P99 không tồn tại trong products.csv."
+    },
+    {
+      "file": "lines.csv",
+      "csv_line": 303,
+      "record_id": "L_ERR_QTY",
+      "code": "NEGATIVE_QTY",
+      "description": "Số lượng bán là -1."
+    },
+    {
+      "file": "returns.csv",
+      "csv_line": 24,
+      "record_id": "R_ERR_QTY",
+      "code": "RETURN_QTY_EXCEEDS_SALE",
+      "description": "L001 đã trả 2 trong 3 đơn vị. Lượt này làm tổng trả thành 4."
+    }
+  ],
+  "validation_status": "NOT_RUN"
+}

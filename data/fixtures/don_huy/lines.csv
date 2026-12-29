@@ -1,0 +1,2 @@
+line_id,order_id,product_id,qty,unit_price,cost,discount_vnd
+L01,O01,P01,1,50000,30000,0

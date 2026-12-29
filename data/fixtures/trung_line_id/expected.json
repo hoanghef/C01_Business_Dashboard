@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC03"
+  ],
+  "source_file": "lines.csv",
+  "duplicate_key": "L12",
+  "duplicate_csv_lines": [
+    3,
+    4
+  ],
+  "expected": "Báo trùng khóa. Theo đề xuất, cách ly cả hai bản ghi L12 và giữ L11."
+}

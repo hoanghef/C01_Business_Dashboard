@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "test_status": "NOT_RUN",
+  "cases": [
+    "TC01",
+    "TC07",
+    "TC09"
+  ],
+  "metrics_by_period": {
+    "2026-01": {
+      "net_revenue_vnd": 95000,
+      "net_cost_vnd": 60000,
+      "gross_profit_vnd": 35000,
+      "completed_orders": 1
+    }
+  },
+  "calculation": "2 × 100000 − 10000 − 95000 = 95000. Giá vốn ròng (2 − 1) × 60000 = 60000."
+}

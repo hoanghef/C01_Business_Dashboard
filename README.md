@@ -2,6 +2,26 @@
 
 Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Prompt 01 tạo khung dự án và màn hình Streamlit thông báo chưa có dữ liệu. Pipeline, KPI và các ca kiểm thử TC01–TC16 chưa được triển khai.
 
+## Sinh dữ liệu giả lập
+
+Từ thư mục gốc trong PowerShell, chạy công cụ bằng interpreter của dự án:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.generate_data --seed 42
+```
+
+Lệnh mặc định ghi năm tệp CSV và `manifest.json` vào `data/raw/`. Nếu một tệp đầu ra đã có, công cụ dừng và giữ nguyên tệp hiện hữu. Trong bản clone đã có dữ liệu, chọn thư mục đầu ra mới để sinh lại:
+
+```powershell
+$outputDir = Join-Path ([IO.Path]::GetTempPath()) ("c01-data-" + [guid]::NewGuid())
+.\.venv\Scripts\python.exe -m src.generate_data --seed 42 --output-dir $outputDir
+Get-Content -LiteralPath (Join-Path $outputDir 'manifest.json') -Encoding UTF8
+```
+
+Cùng seed, phiên bản công cụ và môi trường Python đã ghi trong dự án cho nội dung CSV giống nhau. Trong `manifest.json`, `base_rows` đếm các bản ghi cơ sở trước khi chèn lỗi, `injected_error_rows` đếm bản ghi lỗi thêm vào, `csv_rows` đếm bản ghi thực tế sau tiêu đề và `sha256` dùng để kiểm tra nội dung tệp. `injected_errors` chỉ ra mã bản ghi và số dòng CSV, với dòng tiêu đề là dòng 1. Số dòng sạch sẽ được xác nhận ở chặng làm sạch.
+
+Dữ liệu và mã khách đều là giả lập. Công cụ dùng giá vốn đơn vị và giới hạn hoàn trả lũy kế theo [quy ước đề xuất](docs/business_rules.md) đang chờ người hướng dẫn xác nhận. Lỗi thiếu cột nằm trong bộ mẫu riêng để có thể thử trường hợp dừng nhập độc lập. [Kế hoạch kiểm thử](docs/test_plan.md) chỉ rõ thư mục của từng bộ mẫu. TC01–TC16 vẫn ở trạng thái `NOT_RUN`.
+
 ## Tài liệu phân tích và thiết kế
 
 - [Yêu cầu, tiêu chí chấp nhận và kế hoạch 20 ngày](docs/requirements.md)
