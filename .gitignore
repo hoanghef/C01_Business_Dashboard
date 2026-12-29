@@ -1,0 +1,36 @@
+# Môi trường Python và bộ nhớ đệm
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.streamlit/cache/
+
+# Nhật ký và thông tin xác thực cục bộ
+*.log
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+secrets.toml
+credentials.json
+credentials*.json
+service-account*.json
+service_account*.json
+.git-credentials
+.netrc
+.aws/
+.ssh/
+secrets/
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Đề bài gốc và bản sao cục bộ
+/de-bai-goc/
+/docs/de-bai-goc/
+/TTCN/
+C01_Xay_dung_bang_dieu_khien_phan_tich_hoat_dong_kinh_doanh.docx
