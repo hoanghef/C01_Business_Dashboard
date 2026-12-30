@@ -2,6 +2,28 @@
 
 Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline làm sạch CSV và nạp SQLite (US01–US04). Dashboard Streamlit hiển thị KPI, biểu đồ Plotly và chi tiết bán/trả (US05–US06), đối soát KPI bằng SQL độc lập (US07) và trả lời năm câu hỏi nghiệp vụ theo bộ lọc (phần phân tích của US08).
 
+## Bắt đầu trên Windows
+
+Cần Git và Python 3.13. Mở PowerShell tại thư mục muốn đặt bản clone. Sau `Set-Location`, chạy các lệnh còn lại từ gốc dự án.
+
+```powershell
+git clone https://github.com/hoanghef/C01_Business_Dashboard.git
+Set-Location C01_Business_Dashboard
+$Python313 = 'python'
+& $Python313 --version
+& $Python313 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m src.pipeline
+.\.venv\Scripts\python.exe -m src.reconcile
+.\.venv\Scripts\python.exe -m src.run_checks
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Xác nhận `--version` in `3.13.x` trước khi tạo `.venv`. Nếu lệnh `python` chọn phiên bản khác, gán `$Python313` thành đường dẫn đến Python 3.13 trên máy, như `'C:\Path\To\Python313\python.exe'` rồi thử lại. Các lệnh gọi interpreter trong `.venv` trực tiếp, nên không cần kích hoạt môi trường. Mở **Local URL** do Streamlit in ra.
+
+Repo đã có CSV giả lập và bộ mẫu. Chạy pipeline ngay sau khi cài gói. SQLite sinh từ pipeline. Xem [hướng dẫn người nhận và bài kiểm chứng O01](docs/user_guide.md), [báo cáo dự án](docs/final_report.md) và [danh mục bàn giao](docs/handover.md).
+
 ## Sinh dữ liệu giả lập
 
 Từ thư mục gốc trong PowerShell, chạy công cụ bằng interpreter của dự án:
@@ -18,7 +40,7 @@ $outputDir = Join-Path ([IO.Path]::GetTempPath()) ("c01-data-" + [guid]::NewGuid
 Get-Content -LiteralPath (Join-Path $outputDir 'manifest.json') -Encoding UTF8
 ```
 
-Cùng seed, phiên bản công cụ và môi trường Python đã ghi trong dự án cho nội dung CSV giống nhau. Trong `manifest.json`, `base_rows` đếm các bản ghi cơ sở trước khi chèn lỗi, `injected_error_rows` đếm bản ghi lỗi thêm vào, `csv_rows` đếm bản ghi thực tế sau tiêu đề và `sha256` dùng để kiểm tra nội dung tệp. `injected_errors` chỉ ra mã bản ghi và số dòng CSV, với dòng tiêu đề là dòng 1. Số dòng sạch sẽ được xác nhận ở chặng làm sạch.
+Cùng seed, phiên bản công cụ và môi trường Python đã ghi trong dự án cho nội dung CSV giống nhau. Chỉ cần sinh lại khi kiểm tra khả năng tái lập hoặc muốn thử bộ dữ liệu mới. Trong `manifest.json`, `base_rows` đếm các bản ghi cơ sở trước khi chèn lỗi, `injected_error_rows` đếm bản ghi lỗi thêm vào, `csv_rows` đếm bản ghi thực tế sau tiêu đề và `sha256` dùng để kiểm tra nội dung tệp. `injected_errors` chỉ ra mã bản ghi và số dòng CSV, với dòng tiêu đề là dòng 1.
 
 Dữ liệu và mã khách đều là giả lập. Công cụ dùng giá vốn đơn vị và giới hạn hoàn trả lũy kế theo [quy ước đề xuất](docs/business_rules.md) đang chờ người hướng dẫn xác nhận. Lỗi thiếu cột nằm trong bộ mẫu riêng để có thể thử trường hợp dừng nhập độc lập. [Kế hoạch kiểm thử](docs/test_plan.md) chỉ rõ thư mục của từng bộ mẫu.
 
@@ -203,18 +225,6 @@ Lệnh chạy toàn bộ pytest, thu kết quả từng TC từ JUnit và tái t
 
 Lệnh trả mã khác 0 nếu có ca lỗi, ca bắt buộc thiếu kết quả hoặc thiếu minh chứng, bộ chính không đạt, hay dữ liệu hoặc mã thay đổi trong lúc kiểm tra. Khi có sửa đổi trước commit, báo cáo ghi SHA nền và Git blob của các tệp mã hoặc kiểm thử đã thay đổi. Xem [kết quả Prompt 11](evidence/prompt11/test_results.csv) và [minh chứng JSON](evidence/prompt11/summary.json). [Bảng lịch sử từng chặng](evidence/test_results.csv) vẫn được giữ riêng.
 
-## Cài đặt và chạy trên Windows
-
-Mở PowerShell ở thư mục gốc dự án. Dùng Python 3.13 để tạo môi trường lần đầu. Nếu Python đã được thêm vào `PATH`, xác nhận `python --version` trả về `3.13.x` trước khi chạy. Nếu dùng đường dẫn tuyệt đối, xem [hướng dẫn môi trường](docs/environment.md).
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
-
-Mở địa chỉ **Local URL** mà Streamlit in ra, thường là `http://localhost:8501`. Dùng `Ctrl+C` để dừng ứng dụng. Khi chủ động cài theo danh sách thư viện trực tiếp, dùng `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
-
 ## Chọn interpreter trong VS Code
 
-Mở thư mục dự án và dùng extension **Python** của Microsoft. Bấm `Ctrl+Shift+P`, chọn **Python: Select Interpreter** rồi chọn `.venv\Scripts\python.exe` trong dự án. Nếu chưa thấy, dùng **Enter interpreter path** và chọn `D:\StudioProjects\C01_Business_Dashboard\.venv\Scripts\python.exe`. Có thể xác nhận trong terminal PowerShell bằng `.\.venv\Scripts\python.exe -c "import sys; print(sys.executable)"`.
+Mở thư mục dự án và dùng extension **Python** của Microsoft. Bấm `Ctrl+Shift+P`, chọn **Python: Select Interpreter** rồi chọn `.venv\Scripts\python.exe` trong dự án. Nếu chưa thấy, dùng **Enter interpreter path** rồi chọn tệp đó từ thư mục clone. Xác nhận interpreter bằng `.\.venv\Scripts\python.exe -c "import sys; print(sys.executable)"`. Xem thêm [phiên bản môi trường](docs/environment.md).
