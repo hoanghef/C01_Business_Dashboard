@@ -1,0 +1,212 @@
+{
+  "candidate_sha": "f28af48fc84f2fe850f4b6446b2e9263025e3cc7",
+  "status": "PASS",
+  "steps": [
+    {
+      "step": "clone",
+      "command": "git clone --no-local --single-branch --branch main <local-repo> <temp-clone>",
+      "exit_code": 0,
+      "result": "Chỉ lấy nội dung đã commit. Kiểm tra lại bằng verify_clone."
+    },
+    {
+      "step": "create_venv",
+      "command": "<Python 3.13> -m venv .venv",
+      "exit_code": 0,
+      "result": "Môi trường mới được tạo trong bản clone trước lần cài đầu."
+    },
+    {
+      "step": "verify_clone",
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "result": {
+        "head": "f28af48fc84f2fe850f4b6446b2e9263025e3cc7",
+        "tracked_tree_clean_before_run": true,
+        "database_db_absent": true
+      }
+    },
+    {
+      "step": "install_lock",
+      "command": ".\\.venv\\Scripts\\python.exe -m pip --disable-pip-version-check --no-cache-dir install -r requirements-lock.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "pip_check",
+      "command": ".\\.venv\\Scripts\\python.exe -m pip check",
+      "exit_code": 0,
+      "result": [
+        "No broken requirements found."
+      ]
+    },
+    {
+      "step": "verify_installed_packages",
+      "command": ".\\.venv\\Scripts\\python.exe - <compare installed distributions against lock>",
+      "exit_code": 0,
+      "result": {
+        "locked_packages_verified": 40,
+        "isolated_venv": true
+      }
+    },
+    {
+      "step": "documentation_links",
+      "command": "Đọc README và kiểm tra liên kết Markdown trong clone.",
+      "exit_code": 0,
+      "result": {
+        "markdown_files": 16,
+        "internal_links": 179,
+        "git_commit_links": 2,
+        "other_external_links_not_opened": 0
+      }
+    },
+    {
+      "step": "pipeline",
+      "command": ".\\.venv\\Scripts\\python.exe -m src.pipeline",
+      "exit_code": 0,
+      "result": {
+        "status": "SUCCESS",
+        "sqlite": {
+          "path": "processed/c01.sqlite3",
+          "foreign_key_check": "PASS",
+          "rows": {
+            "calendar": 90,
+            "products": 10,
+            "orders": 100,
+            "lines": 300,
+            "returns": 22
+          },
+          "events": {
+            "SALE": 270,
+            "RETURN": 22
+          }
+        },
+        "rejected_rows": 3
+      }
+    },
+    {
+      "step": "reconcile",
+      "command": ".\\.venv\\Scripts\\python.exe -m src.reconcile",
+      "exit_code": 0,
+      "result": {
+        "rows": 55,
+        "matched": 55,
+        "mismatches": 0
+      }
+    },
+    {
+      "step": "run_checks",
+      "command": ".\\.venv\\Scripts\\python.exe -m src.run_checks",
+      "exit_code": 0,
+      "result": {
+        "required_counts": {
+          "PASS": 16,
+          "FAIL": 0,
+          "BLOCKED": 0,
+          "NOT_RUN": 0
+        },
+        "pytest": {
+          "tests": 53,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 53,
+          "exit_code": 0,
+          "outcomes": {
+            "PASS": 53
+          }
+        },
+        "source_files_unchanged": 69,
+        "code_version": {
+          "base_commit": "f28af48fc84f2fe850f4b6446b2e9263025e3cc7",
+          "changed_blobs": {},
+          "id": "sha256:0503ae05e00e36ab45dcacb9012f7cf59c31710f8682f40011c71ba12e285553"
+        }
+      }
+    },
+    {
+      "step": "pipeline_o01",
+      "command": ".\\.venv\\Scripts\\python.exe -m src.pipeline --input-dir data/fixtures/o01_tra_khac_thang --output-dir <temp-o01>",
+      "exit_code": 0
+    },
+    {
+      "step": "recreate_analysis",
+      "command": ".\\.venv\\Scripts\\python.exe -m src.analysis --o01-output-dir <temp-o01> --dataset 'c01-synthetic-v1 (seed 42)' --start-date 2026-01-01 --end-date 2026-03-31 --report <temp-report>",
+      "exit_code": 0,
+      "result": {
+        "matches_committed_report": true,
+        "sha256_lf": "d6376fa4d804eda1899f4b941c7fddd71797b7292d823f81a4404736624f70b6"
+      }
+    },
+    {
+      "step": "pipeline_o01_same_month",
+      "command": ".\\.venv\\Scripts\\python.exe -m src.pipeline --input-dir data/fixtures/a_o01_cung_thang --output-dir <temp-o01a>",
+      "exit_code": 0
+    },
+    {
+      "step": "reconcile_o01_same_month",
+      "command": ".\\.venv\\Scripts\\python.exe -m src.reconcile --output-dir <temp-o01a> --group-by total --start-date 2026-01-01 --end-date 2026-01-31",
+      "exit_code": 0,
+      "result": {
+        "Doanh thu thuần (VND)": "95000",
+        "Giá vốn ròng (VND)": "60000",
+        "Lợi nhuận gộp (VND)": "35000",
+        "Số đơn hoàn thành": "1",
+        "Trạng thái giá vốn": "Đủ dữ liệu giá vốn"
+      }
+    },
+    {
+      "step": "streamlit_server",
+      "command": ".\\.venv\\Scripts\\python.exe -m streamlit run app.py --server.headless=true --server.address=127.0.0.1 --server.port=<port>",
+      "exit_code": 1,
+      "result": {
+        "http_status": 200,
+        "stopped_intentionally_after_check": true
+      }
+    },
+    {
+      "step": "app_test",
+      "command": ".\\.venv\\Scripts\\python.exe - <AppTest>",
+      "exit_code": 0,
+      "result": {
+        "method": "Streamlit AppTest",
+        "kpis": {
+          "Doanh thu thuần (VND)": "444.721.500",
+          "Lợi nhuận gộp (VND)": "137.490.450",
+          "Số đơn hoàn thành": "90",
+          "Giá vốn ròng (VND)": "307.231.050"
+        },
+        "plotly_charts": 3,
+        "panels": [
+          "Đối soát",
+          "Phân tích"
+        ]
+      }
+    }
+  ],
+  "tested_on_different_machine": false,
+  "method": "Clone commit ứng viên cục bộ vào thư mục tạm và tạo .venv mới trên cùng máy Windows.",
+  "initial_install_interrupted": {
+    "exit_code": null,
+    "reason": "Phiên theo dõi mất kết nối giữa lần cài đầu. Chạy lại cài đặt từ lock trong cùng môi trường mới."
+  },
+  "started_at": "2026-12-30T18:46:24+07:00",
+  "remaining": [
+    "Chưa kiểm thử trên máy khác.",
+    "Bản trình bày và minh chứng trình diễn thuộc Prompt 13."
+  ],
+  "environment": {
+    "os": "Windows",
+    "release": "26H2",
+    "build": "26300.10251",
+    "architecture": "AMD64",
+    "python": "3.13.17",
+    "sqlite": "3.50.4",
+    "git": "git version 2.49.0.windows.1",
+    "packages": {
+      "pip": "26.2.2",
+      "pandas": "3.1.2",
+      "streamlit": "1.69.0",
+      "plotly": "7.3.0",
+      "pytest": "9.2.0"
+    }
+  },
+  "finished_at": "2026-12-30T23:29:15+07:00"
+}
