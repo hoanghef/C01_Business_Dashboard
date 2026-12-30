@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử C01
 
-TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Toàn bộ ca có trạng thái ban đầu `NOT_RUN` vì Prompt 02 mới thiết kế tài liệu. Kiểm tra tài liệu và tính tay chưa thay cho chạy kiểm thử trên sản phẩm.
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 04 đã chạy TC01–TC04 qua CLI trên bộ mẫu riêng. TC05–TC16 và các ca bổ sung vẫn ở trạng thái `NOT_RUN`.
 
 ## Bộ dữ liệu dùng lại
 
@@ -31,10 +31,10 @@ Các thư mục dưới `data/fixtures/` chứa bộ CSV độc lập và `expec
 
 | Mã | Yêu cầu | Tình huống theo đề | Dữ liệu đầu vào và thao tác | Kết quả mong đợi | Minh chứng cần thu | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| TC01 | US01 | Tệp đủ cột | Nạp bộ A với đủ trường của năm bảng, chạy bước tiếp nhận. | Đọc được. Báo cáo thể hiện đã kiểm tra lược đồ và khóa. | Danh sách cột, số dòng đã đọc và báo cáo tiếp nhận. | `NOT_RUN` |
-| TC02 | US01 | Thiếu `order_id` | Xóa cột `order_id` khỏi tệp `orders` của bộ A, chạy từ bước tiếp nhận. | Báo lỗi, không tổng hợp. | Thông báo nêu rõ cột thiếu và nhật ký dừng trước tổng hợp. | `NOT_RUN` |
-| TC03 | US02 | `line_id` lặp | Thêm một bản sao `L12` trong bộ B rồi chạy kiểm tra dữ liệu. | Cách ly/khử trùng có ghi nhận. Theo lựa chọn hiện tại, cách ly cả hai bản ghi `L12` và ghi lý do. | Trích dòng bị cách ly, lý do và số lần xuất hiện của khóa trong bảng sạch. | `NOT_RUN` |
-| TC04 | US02 | Sản phẩm không tồn tại | Đổi `product_id` của `L12` trong bộ B thành `P99` chưa có trong `products` rồi kiểm tra. | Cách ly. | Bảng dòng lỗi có `L12`, `P99` và lý do thiếu tham chiếu. | `NOT_RUN` |
+| TC01 | US01 | Tệp đủ cột | Nạp bộ A với đủ trường của năm bảng, chạy bước tiếp nhận. | Đọc được. Báo cáo thể hiện đã kiểm tra lược đồ và khóa. | Danh sách cột, số dòng đã đọc và báo cáo tiếp nhận. | `PASS` |
+| TC02 | US01 | Thiếu `order_id` | Xóa cột `order_id` khỏi tệp `orders` của bộ A, chạy từ bước tiếp nhận. | Báo lỗi, không tổng hợp. | Thông báo nêu rõ cột thiếu và nhật ký dừng trước tổng hợp. | `PASS` |
+| TC03 | US02 | `line_id` lặp | Thêm một bản sao `L12` trong bộ B rồi chạy kiểm tra dữ liệu. | Cách ly/khử trùng có ghi nhận. Theo lựa chọn hiện tại, cách ly cả hai bản ghi `L12` và ghi lý do. | Trích dòng bị cách ly, lý do và số lần xuất hiện của khóa trong bảng sạch. | `PASS` |
+| TC04 | US02 | Sản phẩm không tồn tại | Đổi `product_id` của `L12` trong bộ B thành `P99` chưa có trong `products` rồi kiểm tra. | Cách ly. | Bảng dòng lỗi có `L12`, `P99` và lý do thiếu tham chiếu. | `PASS` |
 | TC05 | US03 | O01 hai dòng | Nạp bộ B riêng. Truy vấn quan hệ đơn–dòng theo `order_id = O01`. | Hai dòng hàng, một đơn. | Danh sách `L11`, `L12`, số dòng và số `order_id` duy nhất. | `NOT_RUN` |
 | TC06 | US03 | Join `returns` nhiều dòng | Nạp bộ C. Xem các bản ghi theo `line_id = L01` trước tổng hợp. | Không nhân đôi doanh thu gốc. Có một sự kiện bán 190.000 và hai sự kiện trả 95.000 mỗi lượt. | Chi tiết ba sự kiện và tổng doanh thu bán gốc. | `NOT_RUN` |
 | TC07 | US04 | Ví dụ O01 sau trả | Nạp bộ A, tổng hợp doanh thu thuần tháng 1 sau khi có `R01`. | 95.000 đồng. | Chi tiết thu 190.000, hoàn 95.000 và kết quả tháng. | `NOT_RUN` |
@@ -49,6 +49,21 @@ Các thư mục dưới `data/fixtures/` chứa bộ CSV độc lập và `expec
 | TC16 | US08 | Không có dữ liệu chi phí | Nạp bộ A với `cost` trống trên `L01`. Xem dashboard và báo cáo tháng 1. | Không tuyên bố lợi nhuận. Doanh thu và số đơn vẫn có thể công bố, kèm cảnh báo thiếu giá vốn. | Ảnh hoặc trích báo cáo có cảnh báo và ô lợi nhuận trống. | `NOT_RUN` |
 
 TC14 kiểm tra khả năng phát hiện sai lệch. Ca kiểm thử được ghi `PASS` khi ứng dụng báo đúng **Không khớp** và sai lệch **+1.000 đồng**. Bản ghi đối soát bị làm lệch vẫn phải mang trạng thái **Không khớp**. Sau ca này, bỏ bản sao có số liệu sửa và kiểm tra lại trên kết quả gốc.
+
+### Kết quả thực thi Prompt 04
+
+Chạy bằng Python 3.13 trong `.venv` với các bộ mẫu giả lập đã đưa vào Git ở Prompt 03. Có thể chạy lại từng ca từ thư mục gốc bằng `pytest` và tên hàm tương ứng trong [tests/test_validation.py](../tests/test_validation.py).
+
+| Ca | Kết quả thực tế | Hàm kiểm tra |
+| --- | --- | --- |
+| TC01 | Mã thoát 0. Năm bảng được đọc. Lịch có 90 dòng, các bảng còn lại mỗi bảng có 1 dòng. Không có dòng cách ly. | `test_tc01_complete_schema` |
+| TC02 | Mã thoát 2. Báo `orders.csv`, `MISSING_COLUMNS` và `order_id`. Đầu ra mới chỉ có báo cáo `FAILED`. Nếu đã có bảng sạch cũ, nội dung và thời gian sửa của chúng giữ nguyên. | `test_tc02_missing_order_id` |
+| TC03 | Giữ `L11`. Cả hai dòng `L12` tại dòng nguồn 3 và 4 bị cách ly với mã `DUPLICATE_KEY`. | `test_tc03_duplicate_line_id` |
+| TC04 | Giữ `L11`. Dòng `L12` tại dòng nguồn 3 giữ lại giá trị `P99` trong phần dữ liệu bị cách ly và báo `UNKNOWN_PRODUCT`. | `test_tc04_unknown_product` |
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_validation.py -k "tc01 or tc02 or tc03 or tc04"
+```
 
 ## Ca bổ sung của nhóm
 
