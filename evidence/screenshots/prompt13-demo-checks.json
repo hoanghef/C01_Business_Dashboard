@@ -1,0 +1,195 @@
+{
+  "method": "Streamlit AppTest",
+  "tested_code": "fb2f15240744b11b75495db4a6ea88df76b3c2bc",
+  "metric_labels": [
+    "Doanh thu thuần (VND)",
+    "Lợi nhuận gộp (VND)",
+    "Số đơn hoàn thành",
+    "Giá vốn ròng (VND)"
+  ],
+  "results": {
+    "main_all": {
+      "metrics": [
+        "444.721.500",
+        "137.490.450",
+        "90",
+        "307.231.050"
+      ],
+      "event_count": 292,
+      "event_ids": null
+    },
+    "main_filtered": {
+      "metrics": [
+        "23.799.750",
+        "9.013.700",
+        "9",
+        "14.786.050"
+      ],
+      "event_count": 12,
+      "event_ids": [
+        "SALE:L068",
+        "SALE:L256",
+        "SALE:L176",
+        "SALE:L094",
+        "SALE:L096",
+        "SALE:L284",
+        "SALE:L041",
+        "SALE:L042",
+        "SALE:L122",
+        "SALE:L229",
+        "SALE:L230",
+        "SALE:L013"
+      ]
+    },
+    "o01_same_period": {
+      "metrics": [
+        "95.000",
+        "35.000",
+        "1",
+        "60.000"
+      ],
+      "event_count": 2,
+      "event_ids": [
+        "SALE:L01",
+        "RETURN:R01"
+      ]
+    },
+    "o01_sale_period": {
+      "metrics": [
+        "190.000",
+        "70.000",
+        "1",
+        "120.000"
+      ],
+      "event_count": 1,
+      "event_ids": [
+        "SALE:L01"
+      ]
+    },
+    "o01_return_period": {
+      "metrics": [
+        "-95.000",
+        "-35.000",
+        "0",
+        "-60.000"
+      ],
+      "event_count": 1,
+      "event_ids": [
+        "RETURN:R01"
+      ]
+    }
+  },
+  "regression": {
+    "finished_at": "2026-12-30T23:40:54+07:00",
+    "code_version": {
+      "base_commit": "fb2f15240744b11b75495db4a6ea88df76b3c2bc",
+      "changed_blobs": {},
+      "id": "sha256:e95bb9d4a1be9700a20b7b03bc16a9ac682de8b597bf3452893cd3ad27ad4470"
+    },
+    "required_counts": {
+      "PASS": 16,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "pytest": {
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 53,
+      "exit_code": 0,
+      "outcomes": {
+        "PASS": 53
+      }
+    },
+    "source_files_checked": 69,
+    "source_changes": [],
+    "command": "python -m src.run_checks --output-dir <thu-muc-tam>",
+    "main": {
+      "status": "PASS",
+      "data_version": "c01-synthetic-v1",
+      "seed": 42,
+      "orders": 100,
+      "products": 10,
+      "regions": 3,
+      "months": [
+        "2026-01",
+        "2026-02",
+        "2026-03"
+      ],
+      "clean_lines": 300,
+      "events": {
+        "SALE": 270,
+        "RETURN": 22
+      },
+      "foreign_key_violations": [],
+      "reconciliation_rows": 55,
+      "reconciliation_totals": [
+        {
+          "Phạm vi": "Tổng",
+          "KPI": "Doanh thu thuần (VND)",
+          "Ứng dụng": "444721500",
+          "SQL": "444721500",
+          "Sai lệch (Ứng dụng − SQL)": "0",
+          "Trạng thái": "Khớp"
+        },
+        {
+          "Phạm vi": "Tổng",
+          "KPI": "Giá vốn ròng (VND)",
+          "Ứng dụng": "307231050",
+          "SQL": "307231050",
+          "Sai lệch (Ứng dụng − SQL)": "0",
+          "Trạng thái": "Khớp"
+        },
+        {
+          "Phạm vi": "Tổng",
+          "KPI": "Lợi nhuận gộp (VND)",
+          "Ứng dụng": "137490450",
+          "SQL": "137490450",
+          "Sai lệch (Ứng dụng − SQL)": "0",
+          "Trạng thái": "Khớp"
+        },
+        {
+          "Phạm vi": "Tổng",
+          "KPI": "Số đơn hoàn thành",
+          "Ứng dụng": "90",
+          "SQL": "90",
+          "Sai lệch (Ứng dụng − SQL)": "0",
+          "Trạng thái": "Khớp"
+        },
+        {
+          "Phạm vi": "Tổng",
+          "KPI": "Trạng thái giá vốn",
+          "Ứng dụng": "Đủ dữ liệu giá vốn",
+          "SQL": "Đủ dữ liệu giá vốn",
+          "Sai lệch (Ứng dụng − SQL)": "",
+          "Trạng thái": "Khớp"
+        }
+      ],
+      "analysis_sha256": "d6376fa4d804eda1899f4b941c7fddd71797b7292d823f81a4404736624f70b6"
+    },
+    "tc14": {
+      "fixture": "a_o01_cung_thang",
+      "altered": {
+        "group_by": null,
+        "group": null,
+        "kpi": "net_revenue_vnd",
+        "application": 96000,
+        "sql": 95000,
+        "difference": 1000,
+        "status": "Không khớp"
+      },
+      "rerun": {
+        "group_by": null,
+        "group": null,
+        "kpi": "net_revenue_vnd",
+        "application": 95000,
+        "sql": 95000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      "sqlite_unchanged": true
+    }
+  }
+}
