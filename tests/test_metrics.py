@@ -54,14 +54,15 @@ def amounts(revenue, cost, profit, orders):
     return dict(net_revenue_vnd=revenue, net_cost_vnd=cost, gross_profit_vnd=profit, completed_orders=orders)
 
 
-def test_tc09_o01_profit_after_return_in_same_month(tmp_path):
+def test_tc09_o01_profit_after_return_in_same_month(tmp_path, observed):
     fixture = "a_o01_cung_thang"
     db = build_fixture(tmp_path, fixture)
     result, = calculate_kpis(db, **JANUARY)
     check_metrics(result, expected_month(fixture, "2026-01"), "OK", 2)
+    observed(filters=JANUARY, kpis=result)
 
 
-def test_tc10_count_once_across_two_categories(tmp_path):
+def test_tc10_count_once_across_two_categories(tmp_path, observed):
     fixture = "b_o01_hai_dong"
     db = build_fixture(tmp_path, fixture)
     filters = {**JANUARY, "categories": ["Điện gia dụng", "Đồ bếp"]}
@@ -71,6 +72,7 @@ def test_tc10_count_once_across_two_categories(tmp_path):
     assert set(groups) == {"Điện gia dụng", "Đồ bếp"}
     check_metrics(groups["Điện gia dụng"], amounts(70000, 40000, 30000, 1), "OK", 1)
     check_metrics(groups["Đồ bếp"], amounts(50000, 30000, 20000, 1), "OK", 1)
+    observed(filters=filters, total=total, categories=groups)
 
 
 def test_return_in_later_month_is_negative_without_a_new_order(tmp_path):
@@ -80,13 +82,24 @@ def test_return_in_later_month_is_negative_without_a_new_order(tmp_path):
     assert [row["group"] for row in months] == ["2026-01", "2026-02"]
     for row in months:
         check_metrics(row, expected_month(fixture, row["group"]), "OK", 1)
+    combined, = calculate_kpis(db, start_date="2026-01-01", end_date="2026-02-28")
+    check_metrics(combined, expected_month(fixture, "2026-01/2026-02"), "OK", 2)
     result, = calculate_kpis(db, **FEBRUARY, categories=["Điện gia dụng"], regions=["Miền Bắc"], group_by="region")
     assert result["group"] == "Miền Bắc"
     check_metrics(result, expected_month(fixture, "2026-02"), "OK", 1)
 
 
 def test_each_return_uses_its_own_quantity_without_multiplying_sale(tmp_path):
-    source = shutil.copytree(FIXTURES / "c_o01_tra_hai_luot", tmp_path / "source")
+    fixture = "c_o01_tra_hai_luot"
+    original = build_fixture(tmp_path / "original", fixture)
+    periods = calculate_kpis(original, end_date="2026-02-28", group_by="month")
+    assert [row["group"] for row in periods] == ["2026-01", "2026-02"]
+    for row, events in zip(periods, (2, 1)):
+        check_metrics(row, expected_month(fixture, row["group"]), "OK", events)
+    original_total, = calculate_kpis(original, end_date="2026-02-28")
+    check_metrics(original_total, expected_month(fixture, "2026-01/2026-02"), "OK", 3)
+
+    source = shutil.copytree(FIXTURES / fixture, tmp_path / "source")
     (source / "lines.csv").write_text(
         "line_id,order_id,product_id,qty,unit_price,cost,discount_vnd\n"
         "L01,O01,P01,3,100000,60000,10000\n", encoding="utf-8",

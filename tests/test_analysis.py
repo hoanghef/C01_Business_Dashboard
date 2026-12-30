@@ -10,6 +10,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 from src.pipeline import run_pipeline
+from src.run_checks import fixture_version
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +80,7 @@ def test_tc15_region_ranking_and_conclusion_agree_in_ui_and_report(tmp_path, mon
     assert "Doanh thu thuần = tổng tiền bán sau chiết khấu − tổng tiền hoàn" in region
     assert "Từ 2026-01-01 đến 2026-01-31" in body
     record_analysis(record_property, fixture="Bộ A thêm đơn O02 tại Miền Nam, một dòng 80.000 VND",
+                    fixture_version=fixture_version(source),
                     filters={"start_date": "2026-01-01", "end_date": "2026-01-31",
                              "categories": app.multiselect(key="categories").value,
                              "regions": app.multiselect(key="regions").value},

@@ -7,6 +7,7 @@ __pycache__/
 .ruff_cache/
 .cache/
 .streamlit/cache/
+/evidence/runs/
 
 # SQLite được tái tạo bằng pipeline
 *.sqlite3

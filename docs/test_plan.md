@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử C01
 
-TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 10 xác nhận TC15–TC16 trên cả dashboard lẫn báo cáo được tạo từ bộ mẫu và chạy hồi quy TC01–TC14.
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 11 chạy lại cả 16 ca trên cùng phiên bản mã và lưu kết quả riêng. Những lần chạy theo chặng được giữ bên dưới để tra cứu lịch sử.
 
 ## Bộ dữ liệu dùng lại
 
@@ -160,12 +160,24 @@ Kiểm tra thêm xác nhận kết luận đồng hạng liệt kê đủ khu v�
 
 | Mã | Tình huống | Đầu vào và thao tác | Kết quả mong đợi | Minh chứng cần thu | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BS01 | Hoàn trả khác tháng | Từ bộ A, chuyển `R01` sang `2026-02-05`. Tổng hợp từng tháng rồi gộp cả hai. | Tháng 1 có doanh thu 190.000, giá vốn ròng 120.000, lợi nhuận 70.000, 1 đơn. Tháng 2 lần lượt có −95.000, −60.000, −35.000 và 0 đơn. Gộp hai tháng lần lượt có 95.000, 60.000, 35.000 và 1 đơn. | Hai dòng theo tháng, một dòng tổng và chi tiết ngày sự kiện. | `NOT_RUN` |
-| BS02 | Kỳ chỉ có hoàn trả | Dùng biến thể BS01 và chọn riêng tháng 2 trên dashboard. | Vẫn hiện khoản hoàn −95.000 và lợi nhuận −35.000, đếm 0 đơn. Kỳ có sự kiện nên hiển thị chi tiết lượt trả. | Ảnh dashboard và `R01` trong bảng chi tiết. | `NOT_RUN` |
-| BS03 | Trả nhiều lần | Nạp bộ C. Tổng hợp theo tháng và trên cả hai tháng, sau đó kiểm tra số lượng trả lũy kế của `L01`. | Hai lượt hợp lệ có tổng số lượng trả bằng 2. Tháng 1 có doanh thu 95.000 và tháng 2 có −95.000. Cả kỳ có doanh thu, giá vốn ròng và lợi nhuận bằng 0, số đơn bằng 1. | Danh sách hai `return_id`, số lượng lũy kế và bảng KPI. | `NOT_RUN` |
-| BS04 | Thiếu giá vốn trong một phần dữ liệu | Nạp bộ B, chỉ đặt `L12.cost = NULL`. So sánh bộ lọc cả hai danh mục với riêng `Điện gia dụng`. | Cả hai danh mục có doanh thu 120.000 và 1 đơn, giá vốn và lợi nhuận để trống kèm cảnh báo. Riêng `Điện gia dụng` có doanh thu 70.000, giá vốn 40.000, lợi nhuận 30.000 và 1 đơn. | Hai kết quả theo bộ lọc và cờ thiếu chi phí của `L12`. | `NOT_RUN` |
-| BS05 | Kết hợp thời gian, danh mục và khu vực | Dùng biến thể BS01. Thêm một dòng bán đủ giá vốn vào tháng 2 ở `Miền Nam` thuộc `Điện gia dụng` và một dòng bán đủ giá vốn tháng 2 ở `Miền Bắc` thuộc `Đồ bếp`. Chọn tháng 2, `Điện gia dụng`, `Miền Bắc`. | Chỉ có `R01` khớp cả ba điều kiện. Doanh thu −95.000, giá vốn ròng −60.000, lợi nhuận −35.000, 0 đơn. KPI, biểu đồ, chi tiết và SQL thống nhất. | Ảnh có ba bộ lọc, chi tiết `R01` và bảng SQL cùng tham số. | `NOT_RUN` |
+| BS01 | Hoàn trả khác tháng | Từ bộ A, chuyển `R01` sang `2026-02-05`. Tổng hợp từng tháng rồi gộp cả hai. | Tháng 1 có doanh thu 190.000, giá vốn ròng 120.000, lợi nhuận 70.000, 1 đơn. Tháng 2 lần lượt có −95.000, −60.000, −35.000 và 0 đơn. Gộp hai tháng lần lượt có 95.000, 60.000, 35.000 và 1 đơn. | `test_return_in_later_month_is_negative_without_a_new_order` | `PASS` |
+| BS02 | Kỳ chỉ có hoàn trả | Dùng biến thể BS01 và chọn riêng tháng 2 trên dashboard. | Vẫn hiện khoản hoàn −95.000 và lợi nhuận −35.000, đếm 0 đơn. Kỳ có sự kiện nên hiển thị chi tiết lượt trả. | AppTest tại `cases.TC11.actual.february` | `PASS` |
+| BS03 | Trả nhiều lần | Nạp bộ C. Tổng hợp theo tháng và trên cả hai tháng, sau đó kiểm tra số lượng trả lũy kế của `L01`. | Hai lượt hợp lệ có tổng số lượng trả bằng 2. Tháng 1 có doanh thu 95.000 và tháng 2 có −95.000. Cả kỳ có doanh thu, giá vốn ròng và lợi nhuận bằng 0, số đơn bằng 1. | `cases.TC06.actual` và `test_each_return_uses_its_own_quantity_without_multiplying_sale` | `PASS` |
+| BS04 | Thiếu giá vốn trong một phần dữ liệu | Nạp bộ B, chỉ đặt `L12.cost = NULL`. So sánh bộ lọc cả hai danh mục với riêng `Điện gia dụng`. | Cả hai danh mục có doanh thu 120.000 và 1 đơn, giá vốn và lợi nhuận để trống kèm cảnh báo. Riêng `Điện gia dụng` có doanh thu 70.000, giá vốn 40.000, lợi nhuận 30.000 và 1 đơn. | `test_missing_cost_only_blocks_profit_in_selected_scope` và AppTest `test_known_groups_still_show_profit_with_partial_missing_cost` | `PASS` |
+| BS05 | Kết hợp thời gian, danh mục và khu vực | Dùng biến thể BS01. Thêm một dòng bán đủ giá vốn vào tháng 2 ở `Miền Nam` thuộc `Điện gia dụng` và một dòng bán đủ giá vốn tháng 2 ở `Miền Bắc` thuộc `Đồ bếp`. Chọn tháng 2, `Điện gia dụng`, `Miền Bắc`. | Chỉ có `R01` khớp cả ba điều kiện. Doanh thu −95.000, giá vốn ròng −60.000, lợi nhuận −35.000, 0 đơn. KPI, biểu đồ, chi tiết và SQL thống nhất. | AppTest `test_combined_filters_keep_only_return_and_reset_all` và `test_combined_filters_and_cross_month_refund` | `PASS` |
 
 ## Ghi kết quả và tái kiểm tra
+
+### Lần chạy đồng phiên bản Prompt 11
+
+```powershell
+.\.venv\Scripts\python.exe -m src.run_checks
+```
+
+[Bảng TC01–TC16](../evidence/prompt11/test_results.csv) và [JSON minh chứng](../evidence/prompt11/summary.json) ghi **16 PASS, 0 FAIL, 0 BLOCKED, 0 NOT_RUN**. Toàn bộ pytest có **53 ca đạt**. Cột `pytest_node` cho biết lệnh tái lập riêng qua `python -m pytest -q`. `evidence_key` trỏ đến giá trị quan sát trong `summary.json`. Mã thực thi được nhận diện bằng commit nền kèm blob trước commit minh chứng. [Lịch sử các chặng](../evidence/test_results.csv) giữ các kết quả trước đó.
+
+TC11–TC12 thao tác widget và đọc KPI, biểu đồ, bảng sự kiện bằng AppTest. TC15–TC16 kiểm tra cả giao diện và văn bản Markdown sinh từ bộ mẫu. Trong TC14, `altered` lưu bản sao lệch **+1.000 đồng** báo **Không khớp**, còn `rerun` lưu bản gốc so lại báo **Khớp**. Bộ chính được tái tạo trong thư mục tạm, khớp **55 dòng đối soát**, xuất lại báo cáo trùng nội dung bản lưu và giữ nguyên checksum của 69 tệp nguồn, bộ mẫu. Xem [truy vết yêu cầu và ca bổ sung](traceability.md).
+
+Lệnh tạo thư mục kết quả mới dưới `evidence/runs/` cho mỗi lần chạy. Thử giới hạn pytest chỉ thu TC01 cho thấy lệnh trả mã `1` và ghi 15 ca `NOT_RUN` kèm lý do, dù pytest trả mã `0` cho ca được chọn.
 
 Mỗi lượt chạy ghi mã ca, phiên bản dữ liệu, dữ liệu hoặc điều kiện đầu vào, thao tác, kết quả mong đợi, kết quả thực tế, trạng thái, SHA phiên bản và đường dẫn minh chứng. Dùng `PASS` khi có bằng chứng đạt, `FAIL` khi kết quả khác mong đợi và `BLOCKED` khi chưa thể thực thi do điều kiện còn thiếu. Với `FAIL` hoặc `BLOCKED`, ghi nguyên nhân hoặc mã lỗi, lưu bằng chứng và bổ sung lượt chạy lại sau khi xử lý. Giữ kết quả trước và sau sửa. Có thể lưu ảnh vào `evidence/screenshots/` và kèm kết quả SQL hoặc log kiểm thử đã loại thông tin nhạy cảm trong hồ sơ bàn giao.

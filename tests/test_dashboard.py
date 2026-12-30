@@ -86,8 +86,14 @@ def test_tc11_january_ui_matches_independent_sql(tmp_path, monkeypatch, record_p
     assert category == [dict(x=[190000], y=["Điện gia dụng"])]
     assert region == [dict(x=[190000], y=["Miền Bắc"])]
     assert detail(app)["Mã sự kiện"].tolist() == ["SALE:L01"]
+    january_charts = charts(app)
+    january_events = detail(app)["Mã sự kiện"].tolist()
+    set_filters(app, "2026-02-01", "2026-02-28")
+    assert kpis(app) == amounts(-95000, -60000, -35000, 0)
+    assert detail(app)["Mã sự kiện"].tolist() == ["RETURN:R01"]
     record_dashboard(record_property, fixture="o01_tra_khac_thang", filters=params, ui=actual, independent_sql=expected,
-                     sql_path="tests/sql/tc11.sql", charts=charts(app), event_ids=detail(app)["Mã sự kiện"].tolist())
+                     sql_path="tests/sql/tc11.sql", charts=january_charts, event_ids=january_events,
+                     february=dict(ui=kpis(app), event_ids=detail(app)["Mã sự kiện"].tolist()))
 
 
 def test_tc12_empty_march_shows_zero_and_empty_detail(tmp_path, monkeypatch, record_property):

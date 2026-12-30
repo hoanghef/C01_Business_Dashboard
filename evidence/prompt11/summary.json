@@ -1,0 +1,1316 @@
+{
+  "started_at": "2026-12-30T15:50:05+07:00",
+  "finished_at": "2026-12-30T15:50:26+07:00",
+  "code_version": {
+    "base_commit": "ba81a03124e144540f2dbf22fa783fa7c64680a7",
+    "changed_blobs": {
+      "src/run_checks.py": "d145bb613500f39e13e68832a9fd4baba6b0654e",
+      "tests/conftest.py": "c06e27add0453f6e5756d69a7a5498efb915aa4a",
+      "tests/test_analysis.py": "4589569e1013722b08c741c779e34430b86bd552",
+      "tests/test_dashboard.py": "524e72dbf1007537b80c2568079f8ba1faedafb4",
+      "tests/test_metrics.py": "d899011640eb521c55151561d330d756e483b878",
+      "tests/test_sqlite_revenue.py": "d6148a5c9e4698272e2bd87b6f80bcc6e9cef08d",
+      "tests/test_validation.py": "604091e84fcd42c6af57acab3faa601d66b16a01"
+    },
+    "id": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff"
+  },
+  "code_unchanged": true,
+  "status": "PASS",
+  "required_counts": {
+    "PASS": 16,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 0
+  },
+  "pytest": {
+    "tests": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 53,
+    "exit_code": 0,
+    "outcomes": {
+      "PASS": 53
+    }
+  },
+  "main": {
+    "status": "PASS",
+    "checks": {
+      "dataset_size": true,
+      "balanced_rows": true,
+      "manifest_matches_input": true,
+      "foreign_keys": true,
+      "analysis_matches_committed_report": true,
+      "reconciliation_has_no_mismatch": true,
+      "injected_errors_traced": true
+    },
+    "data_version": "c01-synthetic-v1",
+    "seed": 42,
+    "orders": 100,
+    "products": 10,
+    "regions": 3,
+    "months": [
+      "2026-01",
+      "2026-02",
+      "2026-03"
+    ],
+    "clean_lines": 300,
+    "tables": {
+      "orders": {
+        "rows_read": 100,
+        "rows_kept": 100,
+        "rows_rejected": 0,
+        "balanced": true
+      },
+      "lines": {
+        "rows_read": 302,
+        "rows_kept": 300,
+        "rows_rejected": 2,
+        "balanced": true
+      },
+      "products": {
+        "rows_read": 10,
+        "rows_kept": 10,
+        "rows_rejected": 0,
+        "balanced": true
+      },
+      "returns": {
+        "rows_read": 23,
+        "rows_kept": 22,
+        "rows_rejected": 1,
+        "balanced": true
+      },
+      "calendar": {
+        "rows_read": 90,
+        "rows_kept": 90,
+        "rows_rejected": 0,
+        "balanced": true
+      }
+    },
+    "events": {
+      "SALE": 270,
+      "RETURN": 22
+    },
+    "foreign_key_violations": [],
+    "rejected": [
+      {
+        "table": "lines",
+        "source_file": "lines.csv",
+        "source_line": 302,
+        "key": "L_ERR_PRODUCT",
+        "source_data": {
+          "line_id": "L_ERR_PRODUCT",
+          "order_id": "O001",
+          "product_id": "P99",
+          "qty": "1",
+          "unit_price": "50000",
+          "cost": "30000",
+          "discount_vnd": "0"
+        },
+        "extra_values": [],
+        "reasons": [
+          {
+            "code": "UNKNOWN_PRODUCT",
+            "field": "product_id"
+          }
+        ]
+      },
+      {
+        "table": "lines",
+        "source_file": "lines.csv",
+        "source_line": 303,
+        "key": "L_ERR_QTY",
+        "source_data": {
+          "line_id": "L_ERR_QTY",
+          "order_id": "O001",
+          "product_id": "P01",
+          "qty": "-1",
+          "unit_price": "50000",
+          "cost": "30000",
+          "discount_vnd": "0"
+        },
+        "extra_values": [],
+        "reasons": [
+          {
+            "code": "NEGATIVE_QTY",
+            "field": "qty"
+          }
+        ]
+      },
+      {
+        "table": "returns",
+        "source_file": "returns.csv",
+        "source_line": 24,
+        "key": "R_ERR_QTY",
+        "source_data": {
+          "return_id": "R_ERR_QTY",
+          "line_id": "L001",
+          "date": "2026-02-06",
+          "qty": "2",
+          "refund_vnd": "171000"
+        },
+        "extra_values": [],
+        "reasons": [
+          {
+            "code": "RETURN_QTY_EXCEEDS_SALE",
+            "field": "qty"
+          }
+        ]
+      }
+    ],
+    "reconciliation_rows": 55,
+    "reconciliation_totals": [
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "444721500",
+        "SQL": "444721500",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "307231050",
+        "SQL": "307231050",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "137490450",
+        "SQL": "137490450",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "90",
+        "SQL": "90",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      }
+    ],
+    "analysis_sha256": "d6376fa4d804eda1899f4b941c7fddd71797b7292d823f81a4404736624f70b6"
+  },
+  "source_files_checked": 69,
+  "source_changes": [],
+  "input_hashes_before": {
+    "data/raw/.gitattributes": "a41f20621b731a4c83067f1d8dd5ca38aa7f9b9538e8ceabea17733e62914ce9",
+    "data/raw/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/raw/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/raw/lines.csv": "67d7d16beb07a51d7f856558cfc9d42943c1c2e752f0ac6cdb73ddcb5e7815d3",
+    "data/raw/manifest.json": "bbc28b846bf6732d75131f4324e4bc07e6922a3af2c7928a4639eb6ab8a9e5e6",
+    "data/raw/orders.csv": "d53cc0b188be96caa9b95eac53c8075ab9622ffccf155d123b7d59b5032f0339",
+    "data/raw/products.csv": "65cda7765b484a63cda2b3525326f32231f5dff765748fecba765cd939fb8ad3",
+    "data/raw/returns.csv": "b38fa031db3116fb92bc0032bc99d101a0724d41fdc88cf0a3a5b599396913f0",
+    "data/fixtures/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/fixtures/a_o01_cung_thang/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/a_o01_cung_thang/expected.json": "353fb892e0b5b7e22ddc0325147c4ffed3f652a50b95a0e8635781f885d6bd08",
+    "data/fixtures/a_o01_cung_thang/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/a_o01_cung_thang/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/a_o01_cung_thang/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/a_o01_cung_thang/returns.csv": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+    "data/fixtures/b_o01_hai_dong/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/b_o01_hai_dong/expected.json": "88c051ea3b7c86841517444b5f12685221b7e8edd2d79d74ba246f787e061ef9",
+    "data/fixtures/b_o01_hai_dong/lines.csv": "1a14b4786109bb83345a048b8d3935d61c6df45909deb6da234c0230b7c4dea3",
+    "data/fixtures/b_o01_hai_dong/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/b_o01_hai_dong/products.csv": "13055af60961ccc396a44aeaddcb7c13ea29a7443e6989b0baaedb2c318fc699",
+    "data/fixtures/b_o01_hai_dong/returns.csv": "b4bdadbedc7b67eb3a883dd97549e4d924eb636c4610abb5c3f045b8177ea50d",
+    "data/fixtures/c_o01_tra_hai_luot/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/c_o01_tra_hai_luot/expected.json": "cdce40e48176bc3c655bbabe289de4ba5f820c8013f2af965b86bc11e2845f3f",
+    "data/fixtures/c_o01_tra_hai_luot/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/c_o01_tra_hai_luot/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/c_o01_tra_hai_luot/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/c_o01_tra_hai_luot/returns.csv": "0a8a75d9a886f7f090cf5114b310e8ec999acc114830d270dd0899050fbb7f97",
+    "data/fixtures/don_huy/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/don_huy/expected.json": "5ce636cbd216355d9359e51cb9c66b163f5159a39862584c9630ca3451995b9d",
+    "data/fixtures/don_huy/lines.csv": "88d8457a8c2c98e88d854690080cfcb362a4da34da7a794a903dde9479415dcf",
+    "data/fixtures/don_huy/orders.csv": "b29343ff772b95ef553b362d8f7d62a9d54f32ee47be49f0c5590eee98b5fd67",
+    "data/fixtures/don_huy/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/don_huy/returns.csv": "b4bdadbedc7b67eb3a883dd97549e4d924eb636c4610abb5c3f045b8177ea50d",
+    "data/fixtures/ky_trong/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/ky_trong/expected.json": "2063f8a95e47447cfa3653e692ef7b0711fb5b84ac0ef316a5d34e247d28e663",
+    "data/fixtures/ky_trong/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/ky_trong/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/ky_trong/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/ky_trong/returns.csv": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+    "data/fixtures/o01_tra_khac_thang/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/o01_tra_khac_thang/expected.json": "3c3f4536d63c35fd0dd15974f16b48f7eadb37a741789415fe3923247ee2f8f1",
+    "data/fixtures/o01_tra_khac_thang/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/o01_tra_khac_thang/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/o01_tra_khac_thang/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/o01_tra_khac_thang/returns.csv": "e01471c5f11f71de2745431a8db2ab80849aedbdd0126e209a58857446bb26f6",
+    "data/fixtures/san_pham_khong_ton_tai/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/san_pham_khong_ton_tai/expected.json": "74085b1061eed2c1f80c154eb093aefacf70743af551b5215d8340a6ba8cfef1",
+    "data/fixtures/san_pham_khong_ton_tai/lines.csv": "12c8fdaa6d6e50d0f309b72de192081ce58b31769f7785bc3a0eeba938fced66",
+    "data/fixtures/san_pham_khong_ton_tai/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/san_pham_khong_ton_tai/products.csv": "13055af60961ccc396a44aeaddcb7c13ea29a7443e6989b0baaedb2c318fc699",
+    "data/fixtures/san_pham_khong_ton_tai/returns.csv": "b4bdadbedc7b67eb3a883dd97549e4d924eb636c4610abb5c3f045b8177ea50d",
+    "data/fixtures/thieu_cost/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/thieu_cost/expected.json": "c91eb17d9d8d0ac0af23aa812a4abad0dd8e8b4f3071eb2d67710cf8a8a6b169",
+    "data/fixtures/thieu_cost/lines.csv": "00e731b3dde76d1d587e6e2d1a9d2dbd213b244b5e38a16da3e3dfe98a2ef6ed",
+    "data/fixtures/thieu_cost/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/thieu_cost/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/thieu_cost/returns.csv": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+    "data/fixtures/thieu_order_id/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/thieu_order_id/expected.json": "3c05eb5106900e95e638f45d9889988ae35225560a994f5861f5e57617f757d9",
+    "data/fixtures/thieu_order_id/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/thieu_order_id/orders.csv": "b00fc96e812c976c67a0c3ec58767a2270abd41dabf38db9277caea7a7a4c3da",
+    "data/fixtures/thieu_order_id/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/thieu_order_id/returns.csv": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+    "data/fixtures/trung_line_id/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/trung_line_id/expected.json": "a0af86b1c05c208b12a833c5c21e487205955cf6ba51a0d4f4ebfc7ca1bd22bc",
+    "data/fixtures/trung_line_id/lines.csv": "d6e5df42c0043df8f9e791264107a3ebeede68dd840510d0ba1b50009f8b5dd2",
+    "data/fixtures/trung_line_id/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/trung_line_id/products.csv": "13055af60961ccc396a44aeaddcb7c13ea29a7443e6989b0baaedb2c318fc699",
+    "data/fixtures/trung_line_id/returns.csv": "b4bdadbedc7b67eb3a883dd97549e4d924eb636c4610abb5c3f045b8177ea50d"
+  },
+  "input_hashes_after": {
+    "data/raw/.gitattributes": "a41f20621b731a4c83067f1d8dd5ca38aa7f9b9538e8ceabea17733e62914ce9",
+    "data/raw/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/raw/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/raw/lines.csv": "67d7d16beb07a51d7f856558cfc9d42943c1c2e752f0ac6cdb73ddcb5e7815d3",
+    "data/raw/manifest.json": "bbc28b846bf6732d75131f4324e4bc07e6922a3af2c7928a4639eb6ab8a9e5e6",
+    "data/raw/orders.csv": "d53cc0b188be96caa9b95eac53c8075ab9622ffccf155d123b7d59b5032f0339",
+    "data/raw/products.csv": "65cda7765b484a63cda2b3525326f32231f5dff765748fecba765cd939fb8ad3",
+    "data/raw/returns.csv": "b38fa031db3116fb92bc0032bc99d101a0724d41fdc88cf0a3a5b599396913f0",
+    "data/fixtures/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/fixtures/a_o01_cung_thang/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/a_o01_cung_thang/expected.json": "353fb892e0b5b7e22ddc0325147c4ffed3f652a50b95a0e8635781f885d6bd08",
+    "data/fixtures/a_o01_cung_thang/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/a_o01_cung_thang/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/a_o01_cung_thang/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/a_o01_cung_thang/returns.csv": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+    "data/fixtures/b_o01_hai_dong/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/b_o01_hai_dong/expected.json": "88c051ea3b7c86841517444b5f12685221b7e8edd2d79d74ba246f787e061ef9",
+    "data/fixtures/b_o01_hai_dong/lines.csv": "1a14b4786109bb83345a048b8d3935d61c6df45909deb6da234c0230b7c4dea3",
+    "data/fixtures/b_o01_hai_dong/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/b_o01_hai_dong/products.csv": "13055af60961ccc396a44aeaddcb7c13ea29a7443e6989b0baaedb2c318fc699",
+    "data/fixtures/b_o01_hai_dong/returns.csv": "b4bdadbedc7b67eb3a883dd97549e4d924eb636c4610abb5c3f045b8177ea50d",
+    "data/fixtures/c_o01_tra_hai_luot/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/c_o01_tra_hai_luot/expected.json": "cdce40e48176bc3c655bbabe289de4ba5f820c8013f2af965b86bc11e2845f3f",
+    "data/fixtures/c_o01_tra_hai_luot/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/c_o01_tra_hai_luot/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/c_o01_tra_hai_luot/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/c_o01_tra_hai_luot/returns.csv": "0a8a75d9a886f7f090cf5114b310e8ec999acc114830d270dd0899050fbb7f97",
+    "data/fixtures/don_huy/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/don_huy/expected.json": "5ce636cbd216355d9359e51cb9c66b163f5159a39862584c9630ca3451995b9d",
+    "data/fixtures/don_huy/lines.csv": "88d8457a8c2c98e88d854690080cfcb362a4da34da7a794a903dde9479415dcf",
+    "data/fixtures/don_huy/orders.csv": "b29343ff772b95ef553b362d8f7d62a9d54f32ee47be49f0c5590eee98b5fd67",
+    "data/fixtures/don_huy/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/don_huy/returns.csv": "b4bdadbedc7b67eb3a883dd97549e4d924eb636c4610abb5c3f045b8177ea50d",
+    "data/fixtures/ky_trong/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/ky_trong/expected.json": "2063f8a95e47447cfa3653e692ef7b0711fb5b84ac0ef316a5d34e247d28e663",
+    "data/fixtures/ky_trong/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/ky_trong/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/ky_trong/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/ky_trong/returns.csv": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+    "data/fixtures/o01_tra_khac_thang/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/o01_tra_khac_thang/expected.json": "3c3f4536d63c35fd0dd15974f16b48f7eadb37a741789415fe3923247ee2f8f1",
+    "data/fixtures/o01_tra_khac_thang/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/o01_tra_khac_thang/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/o01_tra_khac_thang/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/o01_tra_khac_thang/returns.csv": "e01471c5f11f71de2745431a8db2ab80849aedbdd0126e209a58857446bb26f6",
+    "data/fixtures/san_pham_khong_ton_tai/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/san_pham_khong_ton_tai/expected.json": "74085b1061eed2c1f80c154eb093aefacf70743af551b5215d8340a6ba8cfef1",
+    "data/fixtures/san_pham_khong_ton_tai/lines.csv": "12c8fdaa6d6e50d0f309b72de192081ce58b31769f7785bc3a0eeba938fced66",
+    "data/fixtures/san_pham_khong_ton_tai/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/san_pham_khong_ton_tai/products.csv": "13055af60961ccc396a44aeaddcb7c13ea29a7443e6989b0baaedb2c318fc699",
+    "data/fixtures/san_pham_khong_ton_tai/returns.csv": "b4bdadbedc7b67eb3a883dd97549e4d924eb636c4610abb5c3f045b8177ea50d",
+    "data/fixtures/thieu_cost/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/thieu_cost/expected.json": "c91eb17d9d8d0ac0af23aa812a4abad0dd8e8b4f3071eb2d67710cf8a8a6b169",
+    "data/fixtures/thieu_cost/lines.csv": "00e731b3dde76d1d587e6e2d1a9d2dbd213b244b5e38a16da3e3dfe98a2ef6ed",
+    "data/fixtures/thieu_cost/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/thieu_cost/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/thieu_cost/returns.csv": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+    "data/fixtures/thieu_order_id/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/thieu_order_id/expected.json": "3c05eb5106900e95e638f45d9889988ae35225560a994f5861f5e57617f757d9",
+    "data/fixtures/thieu_order_id/lines.csv": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+    "data/fixtures/thieu_order_id/orders.csv": "b00fc96e812c976c67a0c3ec58767a2270abd41dabf38db9277caea7a7a4c3da",
+    "data/fixtures/thieu_order_id/products.csv": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+    "data/fixtures/thieu_order_id/returns.csv": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+    "data/fixtures/trung_line_id/calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+    "data/fixtures/trung_line_id/expected.json": "a0af86b1c05c208b12a833c5c21e487205955cf6ba51a0d4f4ebfc7ca1bd22bc",
+    "data/fixtures/trung_line_id/lines.csv": "d6e5df42c0043df8f9e791264107a3ebeede68dd840510d0ba1b50009f8b5dd2",
+    "data/fixtures/trung_line_id/orders.csv": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+    "data/fixtures/trung_line_id/products.csv": "13055af60961ccc396a44aeaddcb7c13ea29a7443e6989b0baaedb2c318fc699",
+    "data/fixtures/trung_line_id/returns.csv": "b4bdadbedc7b67eb3a883dd97549e4d924eb636c4610abb5c3f045b8177ea50d"
+  },
+  "test_nodes": {
+    "tests/test_analysis.py::test_equal_regions_are_all_named_and_empty_selection_has_no_ranking": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_analysis.py::test_known_category_gets_profit_explanation_after_filtering": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_analysis.py::test_main_analysis_markdown_matches_recreated_pipeline": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_analysis.py::test_tc15_region_ranking_and_conclusion_agree_in_ui_and_report": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_analysis.py::test_tc16_missing_cost_is_disclosed_in_ui_and_business_report": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_dashboard.py::test_combined_filters_keep_only_return_and_reset_all": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_dashboard.py::test_known_groups_still_show_profit_with_partial_missing_cost": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_dashboard.py::test_missing_cost_shows_warning_and_gaps": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_dashboard.py::test_missing_running_failed_and_replaced_output": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_dashboard.py::test_multiple_categories_do_not_add_order_counts": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_dashboard.py::test_tc11_january_ui_matches_independent_sql": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_dashboard.py::test_tc12_empty_march_shows_zero_and_empty_detail": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_each_return_uses_its_own_quantity_without_multiplying_sale": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_empty_period_has_zero_absolute_kpis": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_filter_dates_are_inclusive_and_empty_selection_matches_nothing": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_missing_cost_only_blocks_profit_in_selected_scope": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_return_in_later_month_is_negative_without_a_new_order": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_tc09_o01_profit_after_return_in_same_month": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_tc10_count_once_across_two_categories": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_unknown_original_cost_is_reported_in_return_only_period": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_metrics.py::test_zero_unit_cost_is_known_for_sale_and_return": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_cli_published_output_and_exit_codes[failed-2]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_cli_published_output_and_exit_codes[mismatch-1]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_cli_published_output_and_exit_codes[missing-2]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_cli_published_output_and_exit_codes[ok-0]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_combined_filters_and_cross_month_refund": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_dashboard_shows_discrepancy_and_traces_ids": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_empty_and_missing_cost_states_are_compared_separately": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_sql_reads_clean_sources_without_accessing_fact_events": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_tc13_category_revenue_matches_total_and_order_count_is_distinct": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_tc14_copied_kpi_detects_plus_1000_and_original_matches": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_reconcile.py::test_zero_cost_is_known": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_failed_run_keeps_previous_clean_and_sqlite[input_schema]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_failed_run_keeps_previous_clean_and_sqlite[invalid_event_sql]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_failed_run_keeps_previous_clean_and_sqlite[missing_sql_schema]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_publication_failure_restores_files_already_replaced": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_return_in_later_month_and_repeat_on_same_output": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_sqlite_keeps_text_keys_null_cost_and_equal_price_events": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_tc05_two_lines_one_order": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_tc06_one_sale_two_returns": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_tc07_net_revenue_after_same_month_return": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_sqlite_revenue.py::test_tc08_cancelled_order_has_no_revenue_event": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_file_errors_prevent_publication[None-MISSING_FILE]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_file_errors_prevent_publication[\\xff-UNREADABLE_CSV]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_file_errors_prevent_publication[product_id,category,category\\n-DUPLICATE_COLUMNS]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_file_errors_prevent_publication[product_id,category\\n\"unclosed-UNREADABLE_CSV]": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_keeps_cancelled_orders_and_distinguishes_zero_and_missing_cost": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_removed_parent_keys_cascade_to_lines_and_returns": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_return_limits_use_date_then_id_and_keep_later_valid_rows": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_tc01_complete_schema": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_tc02_missing_order_id": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_tc03_duplicate_line_id": {
+      "status": "PASS",
+      "reason": ""
+    },
+    "tests/test_validation.py::test_tc04_unknown_product": {
+      "status": "PASS",
+      "reason": ""
+    }
+  },
+  "cases": {
+    "TC01": {
+      "case_id": "TC01",
+      "requirement_id": "US01",
+      "fixture": "a_o01_cung_thang",
+      "pytest_node": "tests/test_validation.py::test_tc01_complete_schema",
+      "expected": "Đọc được năm bảng đủ cột và báo cáo kết quả tiếp nhận.",
+      "actual": {
+        "exit_code": 0,
+        "status": "SUCCESS",
+        "tables": {
+          "orders": {
+            "source_file": "orders.csv",
+            "status": "READ",
+            "sha256": "83f1241ad62033dc0d1ddfd79e974df05211a612009adbfdd53f8c6110917fc0",
+            "rows_read": 1,
+            "rows_kept": 1,
+            "rows_rejected": 0,
+            "errors": [],
+            "balanced": true
+          },
+          "lines": {
+            "source_file": "lines.csv",
+            "status": "READ",
+            "sha256": "beb097fd89af147619a2ac05e6861c267a723c96255297a02fbe324e0374f04d",
+            "rows_read": 1,
+            "rows_kept": 1,
+            "rows_rejected": 0,
+            "errors": [],
+            "balanced": true
+          },
+          "products": {
+            "source_file": "products.csv",
+            "status": "READ",
+            "sha256": "32e3f9ed5b57d43fc282b4cc578378e546663f8c743a687fbf12b2a77a41ee2a",
+            "rows_read": 1,
+            "rows_kept": 1,
+            "rows_rejected": 0,
+            "errors": [],
+            "balanced": true
+          },
+          "returns": {
+            "source_file": "returns.csv",
+            "status": "READ",
+            "sha256": "c10b512d878d34572dc53e20e5ae53c5e1fcdc91e6a27abac2616ac4513e0e1f",
+            "rows_read": 1,
+            "rows_kept": 1,
+            "rows_rejected": 0,
+            "errors": [],
+            "balanced": true
+          },
+          "calendar": {
+            "source_file": "calendar.csv",
+            "status": "READ",
+            "sha256": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626",
+            "rows_read": 90,
+            "rows_kept": 90,
+            "rows_rejected": 0,
+            "errors": [],
+            "balanced": true
+          }
+        },
+        "source_row": {
+          "table": "orders",
+          "source_file": "orders.csv",
+          "source_line": "2",
+          "key": "O01"
+        }
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC01"
+    },
+    "TC02": {
+      "case_id": "TC02",
+      "requirement_id": "US01",
+      "fixture": "thieu_order_id",
+      "pytest_node": "tests/test_validation.py::test_tc02_missing_order_id",
+      "expected": "Thiếu orders.order_id phải báo lỗi và dừng trước khi xuất bảng sạch mới.",
+      "actual": {
+        "exit_code": 2,
+        "files_written": [
+          "quality_report.json"
+        ],
+        "orders": {
+          "source_file": "orders.csv",
+          "status": "SCHEMA_ERROR",
+          "sha256": "b00fc96e812c976c67a0c3ec58767a2270abd41dabf38db9277caea7a7a4c3da",
+          "rows_read": null,
+          "rows_kept": null,
+          "rows_rejected": null,
+          "errors": [
+            {
+              "code": "MISSING_COLUMNS",
+              "columns": [
+                "order_id"
+              ]
+            }
+          ]
+        },
+        "retry_exit_code": 2,
+        "old_outputs_unchanged": true
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:92b98aec2f1ab94e96de2e29cf9913d8cfcd673dada85b2b22bdfa1d39312fef",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC02"
+    },
+    "TC03": {
+      "case_id": "TC03",
+      "requirement_id": "US02",
+      "fixture": "trung_line_id",
+      "pytest_node": "tests/test_validation.py::test_tc03_duplicate_line_id",
+      "expected": "Cách ly bản ghi trùng line_id và ghi lý do.",
+      "actual": {
+        "kept": [
+          "L11"
+        ],
+        "rejected": [
+          {
+            "table": "lines",
+            "source_file": "lines.csv",
+            "source_line": 3,
+            "key": "L12",
+            "source_data": {
+              "line_id": "L12",
+              "order_id": "O01",
+              "product_id": "P02",
+              "qty": "1",
+              "unit_price": "50000",
+              "cost": "30000",
+              "discount_vnd": "0"
+            },
+            "extra_values": [],
+            "reasons": [
+              {
+                "code": "DUPLICATE_KEY",
+                "field": "line_id"
+              }
+            ]
+          },
+          {
+            "table": "lines",
+            "source_file": "lines.csv",
+            "source_line": 4,
+            "key": "L12",
+            "source_data": {
+              "line_id": "L12",
+              "order_id": "O01",
+              "product_id": "P02",
+              "qty": "1",
+              "unit_price": "50000",
+              "cost": "30000",
+              "discount_vnd": "0"
+            },
+            "extra_values": [],
+            "reasons": [
+              {
+                "code": "DUPLICATE_KEY",
+                "field": "line_id"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:9d72b744036948c4eee262d0300ecfeca3a2cb4e07d46f0332103019a22bca6f",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC03"
+    },
+    "TC04": {
+      "case_id": "TC04",
+      "requirement_id": "US02",
+      "fixture": "san_pham_khong_ton_tai",
+      "pytest_node": "tests/test_validation.py::test_tc04_unknown_product",
+      "expected": "Cách ly dòng có sản phẩm không tồn tại.",
+      "actual": {
+        "kept": [
+          "L11"
+        ],
+        "rejected": {
+          "table": "lines",
+          "source_file": "lines.csv",
+          "source_line": 3,
+          "key": "L12",
+          "source_data": {
+            "line_id": "L12",
+            "order_id": "O01",
+            "product_id": "P99",
+            "qty": "1",
+            "unit_price": "50000",
+            "cost": "30000",
+            "discount_vnd": "0"
+          },
+          "extra_values": [],
+          "reasons": [
+            {
+              "code": "UNKNOWN_PRODUCT",
+              "field": "product_id"
+            }
+          ]
+        }
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:98cedda74e6859ad84d5ad43d45ce7378effc6da1fd4ffbe7f3fe78443c56776",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC04"
+    },
+    "TC05": {
+      "case_id": "TC05",
+      "requirement_id": "US03",
+      "fixture": "b_o01_hai_dong",
+      "pytest_node": "tests/test_sqlite_revenue.py::test_tc05_two_lines_one_order",
+      "expected": "SQLite giữ hai dòng riêng thuộc một đơn O01.",
+      "actual": {
+        "lines": [
+          [
+            "L11",
+            "O01"
+          ],
+          [
+            "L12",
+            "O01"
+          ]
+        ],
+        "orders": 1,
+        "foreign_key_violations": []
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:d494f4900f3dafccc913e8edbc19e9ce112be00898913a95589301f57823b18a",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC05"
+    },
+    "TC06": {
+      "case_id": "TC06",
+      "requirement_id": "US03",
+      "fixture": "c_o01_tra_hai_luot",
+      "pytest_node": "tests/test_sqlite_revenue.py::test_tc06_one_sale_two_returns",
+      "expected": "Một sự kiện bán 190000 VND và hai lượt trả -95000 VND, tổng 0 VND.",
+      "actual": {
+        "event_columns": [
+          "event_id",
+          "line_id",
+          "return_id",
+          "revenue_vnd"
+        ],
+        "events": [
+          [
+            "SALE:L01",
+            "L01",
+            null,
+            190000
+          ],
+          [
+            "RETURN:R01",
+            "L01",
+            "R01",
+            -95000
+          ],
+          [
+            "RETURN:R02",
+            "L01",
+            "R02",
+            -95000
+          ]
+        ],
+        "net_revenue_vnd": 0,
+        "returned_qty": 2
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:5cbdee4528e8447bce5139423cd121ae5ddd42faa198a1a2702ace899bde500a",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC06"
+    },
+    "TC07": {
+      "case_id": "TC07",
+      "requirement_id": "US04",
+      "fixture": "a_o01_cung_thang",
+      "pytest_node": "tests/test_sqlite_revenue.py::test_tc07_net_revenue_after_same_month_return",
+      "expected": "O01 sau trả cùng tháng có doanh thu thuần 95000 VND.",
+      "actual": {
+        "monthly_vnd": [
+          [
+            "2026-01",
+            95000
+          ]
+        ],
+        "daily_vnd": [
+          [
+            "2026-01-10",
+            190000
+          ],
+          [
+            "2026-01-20",
+            -95000
+          ]
+        ]
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC07"
+    },
+    "TC08": {
+      "case_id": "TC08",
+      "requirement_id": "US04",
+      "fixture": "don_huy",
+      "pytest_node": "tests/test_sqlite_revenue.py::test_tc08_cancelled_order_has_no_revenue_event",
+      "expected": "Đơn hủy không sinh sự kiện doanh thu.",
+      "actual": {
+        "order": "O01",
+        "status": "CANCELLED",
+        "lines": 1,
+        "events": 0,
+        "net_revenue_vnd": 0
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:5de0d3a0d9043349f0b4b451bcbbe3c52988f4dd066648bf5ab9365448c95ba2",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC08"
+    },
+    "TC09": {
+      "case_id": "TC09",
+      "requirement_id": "US05",
+      "fixture": "a_o01_cung_thang",
+      "pytest_node": "tests/test_metrics.py::test_tc09_o01_profit_after_return_in_same_month",
+      "expected": "O01 có doanh thu 95000, giá vốn 60000, lợi nhuận 35000 VND và 1 đơn.",
+      "actual": {
+        "filters": {
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-31"
+        },
+        "kpis": {
+          "group": null,
+          "net_revenue_vnd": 95000,
+          "net_cost_vnd": 60000,
+          "gross_profit_vnd": 35000,
+          "completed_orders": 1,
+          "event_count": 2,
+          "missing_cost_events": 0,
+          "status": "OK",
+          "status_label": "Đủ dữ liệu giá vốn"
+        }
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC09"
+    },
+    "TC10": {
+      "case_id": "TC10",
+      "requirement_id": "US05",
+      "fixture": "b_o01_hai_dong",
+      "pytest_node": "tests/test_metrics.py::test_tc10_count_once_across_two_categories",
+      "expected": "Hai dòng thuộc hai danh mục vẫn chỉ đếm 1 đơn ở tổng.",
+      "actual": {
+        "filters": {
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-31",
+          "categories": [
+            "Điện gia dụng",
+            "Đồ bếp"
+          ]
+        },
+        "total": {
+          "group": null,
+          "net_revenue_vnd": 120000,
+          "net_cost_vnd": 70000,
+          "gross_profit_vnd": 50000,
+          "completed_orders": 1,
+          "event_count": 2,
+          "missing_cost_events": 0,
+          "status": "OK",
+          "status_label": "Đủ dữ liệu giá vốn"
+        },
+        "categories": {
+          "Điện gia dụng": {
+            "group": "Điện gia dụng",
+            "net_revenue_vnd": 70000,
+            "net_cost_vnd": 40000,
+            "gross_profit_vnd": 30000,
+            "completed_orders": 1,
+            "event_count": 1,
+            "missing_cost_events": 0,
+            "status": "OK",
+            "status_label": "Đủ dữ liệu giá vốn"
+          },
+          "Đồ bếp": {
+            "group": "Đồ bếp",
+            "net_revenue_vnd": 50000,
+            "net_cost_vnd": 30000,
+            "gross_profit_vnd": 20000,
+            "completed_orders": 1,
+            "event_count": 1,
+            "missing_cost_events": 0,
+            "status": "OK",
+            "status_label": "Đủ dữ liệu giá vốn"
+          }
+        }
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:d494f4900f3dafccc913e8edbc19e9ce112be00898913a95589301f57823b18a",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC10"
+    },
+    "TC11": {
+      "case_id": "TC11",
+      "requirement_id": "US06",
+      "fixture": "o01_tra_khac_thang",
+      "pytest_node": "tests/test_dashboard.py::test_tc11_january_ui_matches_independent_sql",
+      "expected": "Lọc tháng 1 trên dashboard cho 190000, 120000, 70000 VND và 1 đơn, khớp SQL độc lập.",
+      "actual": {
+        "fixture": "o01_tra_khac_thang",
+        "filters": {
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-31",
+          "category": "Điện gia dụng",
+          "region": "Miền Bắc"
+        },
+        "ui": {
+          "net_revenue_vnd": 190000,
+          "gross_profit_vnd": 70000,
+          "completed_orders": 1,
+          "net_cost_vnd": 120000
+        },
+        "independent_sql": {
+          "net_revenue_vnd": 190000,
+          "net_cost_vnd": 120000,
+          "gross_profit_vnd": 70000,
+          "completed_orders": 1
+        },
+        "sql_path": "tests/sql/tc11.sql",
+        "charts": [
+          [
+            {
+              "name": "Doanh thu thuần",
+              "x": [
+                "2026-01"
+              ],
+              "y": [
+                190000
+              ]
+            },
+            {
+              "name": "Lợi nhuận gộp",
+              "x": [
+                "2026-01"
+              ],
+              "y": [
+                70000
+              ]
+            }
+          ],
+          [
+            {
+              "x": [
+                190000
+              ],
+              "y": [
+                "Điện gia dụng"
+              ]
+            }
+          ],
+          [
+            {
+              "x": [
+                190000
+              ],
+              "y": [
+                "Miền Bắc"
+              ]
+            }
+          ]
+        ],
+        "event_ids": [
+          "SALE:L01"
+        ],
+        "february": {
+          "ui": {
+            "net_revenue_vnd": -95000,
+            "gross_profit_vnd": -35000,
+            "completed_orders": 0,
+            "net_cost_vnd": -60000
+          },
+          "event_ids": [
+            "RETURN:R01"
+          ]
+        }
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:0599327e2b177439635061fe7fa5cd8abf9c27d4b408ebbf34599c2e28b089b3",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC11"
+    },
+    "TC12": {
+      "case_id": "TC12",
+      "requirement_id": "US06",
+      "fixture": "ky_trong",
+      "pytest_node": "tests/test_dashboard.py::test_tc12_empty_march_shows_zero_and_empty_detail",
+      "expected": "Kỳ trống hiển thị 0 hoặc thông báo không có dữ liệu, giao diện không lỗi.",
+      "actual": {
+        "fixture": "ky_trong",
+        "filters": {
+          "start_date": "2026-03-01",
+          "end_date": "2026-03-31"
+        },
+        "ui": {
+          "net_revenue_vnd": 0,
+          "gross_profit_vnd": 0,
+          "completed_orders": 0,
+          "net_cost_vnd": 0
+        },
+        "charts": [
+          [
+            {
+              "name": "Doanh thu thuần",
+              "x": [
+                "2026-03"
+              ],
+              "y": [
+                0
+              ]
+            },
+            {
+              "name": "Lợi nhuận gộp",
+              "x": [
+                "2026-03"
+              ],
+              "y": [
+                0
+              ]
+            }
+          ],
+          [
+            {
+              "x": [],
+              "y": []
+            }
+          ],
+          [
+            {
+              "x": [],
+              "y": []
+            }
+          ]
+        ],
+        "detail_rows": 0,
+        "info": [
+          "Không có sự kiện bán hoặc trả trong phạm vi lọc. Các chỉ số tổng đều bằng 0."
+        ]
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC12"
+    },
+    "TC13": {
+      "case_id": "TC13",
+      "requirement_id": "US07",
+      "fixture": "b_o01_hai_dong",
+      "pytest_node": "tests/test_reconcile.py::test_tc13_category_revenue_matches_total_and_order_count_is_distinct",
+      "expected": "Doanh thu danh mục 70000 + 50000 bằng tổng 120000 VND, tổng có 1 đơn.",
+      "actual": {
+        "fixture": "b_o01_hai_dong",
+        "category_revenue": [
+          {
+            "group_by": "category",
+            "group": "Điện gia dụng",
+            "kpi": "net_revenue_vnd",
+            "application": 70000,
+            "sql": 70000,
+            "difference": 0,
+            "status": "Khớp"
+          },
+          {
+            "group_by": "category",
+            "group": "Đồ bếp",
+            "kpi": "net_revenue_vnd",
+            "application": 50000,
+            "sql": 50000,
+            "difference": 0,
+            "status": "Khớp"
+          }
+        ],
+        "total": {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_revenue_vnd",
+          "application": 120000,
+          "sql": 120000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        "total_orders": {
+          "group_by": null,
+          "group": null,
+          "kpi": "completed_orders",
+          "application": 1,
+          "sql": 1,
+          "difference": 0,
+          "status": "Khớp"
+        }
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:d494f4900f3dafccc913e8edbc19e9ce112be00898913a95589301f57823b18a",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC13"
+    },
+    "TC14": {
+      "case_id": "TC14",
+      "requirement_id": "US07",
+      "fixture": "a_o01_cung_thang",
+      "pytest_node": "tests/test_reconcile.py::test_tc14_copied_kpi_detects_plus_1000_and_original_matches",
+      "expected": "Bản sao cố ý lệch +1000 VND báo Không khớp. So lại bản gốc báo Khớp.",
+      "actual": {
+        "fixture": "a_o01_cung_thang",
+        "altered": {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_revenue_vnd",
+          "application": 96000,
+          "sql": 95000,
+          "difference": 1000,
+          "status": "Không khớp"
+        },
+        "rerun": {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_revenue_vnd",
+          "application": 95000,
+          "sql": 95000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        "sqlite_unchanged": true
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC14"
+    },
+    "TC15": {
+      "case_id": "TC15",
+      "requirement_id": "US08",
+      "fixture": "a_o01_cung_thang + O02",
+      "pytest_node": "tests/test_analysis.py::test_tc15_region_ranking_and_conclusion_agree_in_ui_and_report",
+      "expected": "Bảng và kết luận tháng 1 ghi Miền Bắc 95000 VND cao hơn Miền Nam 80000 VND, kèm bộ lọc và phép tính.",
+      "actual": {
+        "fixture": "Bộ A thêm đơn O02 tại Miền Nam, một dòng 80.000 VND",
+        "fixture_version": "sha256:83bbb8bac10876f451db1c90f8895598166e907f225920f0e9cb1d07b0f70ff6",
+        "filters": {
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-31",
+          "categories": [
+            "Điện gia dụng"
+          ],
+          "regions": [
+            "Miền Bắc",
+            "Miền Nam"
+          ]
+        },
+        "ranking_ui_and_report": "Khu vực nào có doanh thu thuần cao nhất?\n\nDoanh thu thuần = tổng tiền bán sau chiết khấu − tổng tiền hoàn, nhóm theo khu vực của đơn gốc và lọc theo ngày sự kiện.\n\n| Khu vực | Doanh thu thuần (VND) |\n| --- | --- |\n| Miền Bắc | 95.000 |\n| Miền Nam | 80.000 |\n\nMiền Bắc dẫn đầu với **95.000 đồng**, cao hơn Miền Nam (80.000 đồng).\n\n**Giới hạn.** Thứ hạng phản ánh dữ liệu giả lập trong phạm vi lọc, chưa tính quy mô thị trường hoặc dân số từng khu vực.",
+        "ranking": [
+          {
+            "region": "Miền Bắc",
+            "net_revenue_vnd": 95000
+          },
+          {
+            "region": "Miền Nam",
+            "net_revenue_vnd": 80000
+          }
+        ]
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:83bbb8bac10876f451db1c90f8895598166e907f225920f0e9cb1d07b0f70ff6",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC15"
+    },
+    "TC16": {
+      "case_id": "TC16",
+      "requirement_id": "US08",
+      "fixture": "thieu_cost",
+      "pytest_node": "tests/test_analysis.py::test_tc16_missing_cost_is_disclosed_in_ui_and_business_report",
+      "expected": "UI và báo cáo giữ 95000 VND, 1 đơn, cảnh báo thiếu giá vốn và không công bố lợi nhuận.",
+      "actual": {
+        "fixture": "thieu_cost",
+        "ui_metrics": {
+          "Doanh thu thuần (VND)": "95.000",
+          "Lợi nhuận gộp (VND)": "—",
+          "Số đơn hoàn thành": "1",
+          "Giá vốn ròng (VND)": "—"
+        },
+        "ui_warnings": [
+          "Thiếu dữ liệu giá vốn: 2 sự kiện trong phạm vi lọc."
+        ],
+        "report": "# Phân tích hoạt động kinh doanh C01\n\n**Bộ dữ liệu.** Dữ liệu bán lẻ giả lập.\n\n**Phạm vi áp dụng cho các câu hỏi.** Từ 2026-01-01 đến 2026-01-31, tính cả hai đầu ngày. Danh mục Điện gia dụng. Khu vực Miền Bắc.\n\n| Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) | Số đơn hoàn thành |\n| --- | --- | --- | --- |\n| 95.000 | — | — | 1 |\n\n**Thiếu dữ liệu giá vốn**. Chưa đủ dữ liệu để công bố giá vốn ròng và lợi nhuận gộp của phạm vi lọc.\n\n## 1. Doanh thu thuần cao nhất ở tháng nào và biến động ra sao?\n\nCộng tiền bán sau chiết khấu và tiền hoàn có dấu theo tháng của ngày sự kiện. Mức thay đổi là doanh thu tháng đang xem trừ tháng liền trước.\n\n| Tháng | Doanh thu thuần (VND) | Thay đổi (VND) |\n| --- | --- | --- |\n| 2026-01 | 95.000 | — |\n\nTháng dẫn đầu là 2026-01, đạt **95.000 đồng**.\n\n**Giới hạn.** Tháng có dữ liệu được xét dẫn đầu. Tháng trống có giá trị 0 trong bảng. Khi lọc lẻ ngày, tháng đầu hoặc cuối có thể chỉ gồm một phần tháng.\n\n## 2. Danh mục nào dẫn đầu doanh thu và lợi nhuận gộp?\n\nTổng hợp theo danh mục của dòng bán gốc. Lợi nhuận gộp bằng doanh thu thuần trừ giá vốn ròng trong cùng danh mục.\n\n| Danh mục | Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) |\n| --- | --- | --- | --- |\n| Điện gia dụng | 95.000 | — | — |\n\nĐiện gia dụng dẫn đầu doanh thu thuần với **95.000 đồng**. **Thiếu dữ liệu giá vốn**. Chưa đủ dữ liệu để kết luận danh mục dẫn đầu về lợi nhuận.\n\n**Giới hạn.** Đây là số tuyệt đối của bộ giả lập. Một nhóm có thể giữ lợi nhuận đã biết dù phạm vi rộng hơn thiếu giá vốn.\n\n## 3. Khu vực nào có doanh thu thuần cao nhất?\n\nDoanh thu thuần = tổng tiền bán sau chiết khấu − tổng tiền hoàn, nhóm theo khu vực của đơn gốc và lọc theo ngày sự kiện.\n\n| Khu vực | Doanh thu thuần (VND) |\n| --- | --- |\n| Miền Bắc | 95.000 |\n\nMiền Bắc dẫn đầu với **95.000 đồng**.\n\n**Giới hạn.** Thứ hạng phản ánh dữ liệu giả lập trong phạm vi lọc, chưa tính quy mô thị trường hoặc dân số từng khu vực.\n\n## 4. Hoàn trả làm giảm doanh thu từng tháng bao nhiêu?\n\nCộng SALE sau chiết khấu và lấy độ lớn của tổng RETURN trong từng tháng. Doanh thu thuần bằng tiền bán trừ khoản hoàn.\n\n| Tháng | Tiền bán (VND) | Khoản hoàn (VND) | Doanh thu thuần (VND) |\n| --- | --- | --- | --- |\n| 2026-01 | 190.000 | 95.000 | 95.000 |\n\nDo hoàn trả, doanh thu tháng 2026-01 giảm 95.000 đồng.\n\n**Giới hạn.** Hoàn trả được ghi vào ngày trả. Tháng bán của đơn gốc có thể nằm ngoài kỳ lọc hiện tại.\n\n## 5. Thứ hạng doanh thu và lợi nhuận theo tháng có giống nhau?\n\nXếp riêng theo doanh thu thuần và lợi nhuận gộp giảm dần. Giá trị bằng nhau cùng hạng. Chỉ xếp các tháng có sự kiện và chỉ xếp lợi nhuận khi đủ giá vốn cho phạm vi lọc.\n\n| Tháng | Hạng doanh thu | Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) | Hạng lợi nhuận |\n| --- | --- | --- | --- | --- | --- |\n| 2026-01 | 1 | 95.000 | — | — | — |\n\n**Thiếu dữ liệu giá vốn**. Chưa đủ dữ liệu để so sánh thứ hạng lợi nhuận của các tháng trong phạm vi này.\n\n**Giới hạn.** Bảng cơ cấu bên dưới chỉ mô tả đóng góp doanh thu của từng danh mục. Số liệu không đủ để quy sự chênh lệch lợi nhuận cho riêng một danh mục hoặc suy ra xu hướng thực tế.\n\n**Doanh thu thuần theo danh mục và tháng (VND)**\n\n| Tháng | Điện gia dụng |\n| --- | --- |\n| 2026-01 | 95.000 |\n"
+      },
+      "status": "PASS",
+      "reason": "",
+      "executed_at": "2026-12-30T15:50:24+07:00",
+      "data_version": "sha256:06be9c549f7739031c10ed6f605b5c10f462f5644fabafd410ac295378251a6a",
+      "code_version": "sha256:d35b3e3b1f7ef0a8b4973c1705119df26cbc191ff329b35bf53c08be5e0eadff",
+      "evidence_path": "summary.json",
+      "evidence_key": "cases.TC16"
+    }
+  }
+}

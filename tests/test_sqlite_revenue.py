@@ -39,39 +39,49 @@ def query(connection, file, **filters):
     return connection.execute((ROOT / "sql" / file).read_text(encoding="utf-8"), params).fetchall()
 
 
-def test_tc05_two_lines_one_order(tmp_path):
+def test_tc05_two_lines_one_order(tmp_path, observed):
     with build("b_o01_hai_dong", tmp_path) as connection:
-        assert connection.execute("SELECT line_id, order_id FROM lines ORDER BY line_id").fetchall() == [
-            ("L11", "O01"), ("L12", "O01"),
-        ]
-        assert connection.execute("SELECT COUNT(*) FROM orders").fetchone() == (1,)
-        assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+        lines = connection.execute("SELECT line_id, order_id FROM lines ORDER BY line_id").fetchall()
+        orders, = connection.execute("SELECT COUNT(*) FROM orders").fetchone()
+        violations = connection.execute("PRAGMA foreign_key_check").fetchall()
+        assert lines == [("L11", "O01"), ("L12", "O01")]
+        assert orders == 1 and violations == []
+    observed(lines=lines, orders=orders, foreign_key_violations=violations)
 
 
-def test_tc06_one_sale_two_returns(tmp_path):
+def test_tc06_one_sale_two_returns(tmp_path, observed):
     with build("c_o01_tra_hai_luot", tmp_path) as connection:
         details = query(connection, "revenue_detail.sql", order_id="O01")
-        assert [(row[0], row[4], row[5], row[-1]) for row in details] == [
+        contributions = [(row[0], row[4], row[5], row[-1]) for row in details]
+        assert contributions == [
             ("SALE:L01", "L01", None, 190000),
             ("RETURN:R01", "L01", "R01", -95000),
             ("RETURN:R02", "L01", "R02", -95000),
         ]
-        assert connection.execute("SELECT SUM(revenue_vnd) FROM fact_events").fetchone() == (0,)
+        total, = connection.execute("SELECT SUM(revenue_vnd) FROM fact_events").fetchone()
+        returned_qty, = connection.execute("SELECT SUM(qty) FROM returns WHERE line_id='L01'").fetchone()
+        assert total == 0
+        assert returned_qty == 2
+    observed(event_columns=["event_id", "line_id", "return_id", "revenue_vnd"], events=contributions,
+             net_revenue_vnd=total, returned_qty=returned_qty)
 
 
-def test_tc07_net_revenue_after_same_month_return(tmp_path):
+def test_tc07_net_revenue_after_same_month_return(tmp_path, observed):
     with build("a_o01_cung_thang", tmp_path) as connection:
-        assert query(connection, "revenue_by_period.sql") == [("2026-01", 95000)]
-        assert query(connection, "revenue_by_period.sql", grain="day") == [
-            ("2026-01-10", 190000), ("2026-01-20", -95000),
-        ]
+        monthly = query(connection, "revenue_by_period.sql")
+        daily = query(connection, "revenue_by_period.sql", grain="day")
+        assert monthly == [("2026-01", 95000)]
+        assert daily == [("2026-01-10", 190000), ("2026-01-20", -95000)]
+    observed(monthly_vnd=monthly, daily_vnd=daily)
 
 
-def test_tc08_cancelled_order_has_no_revenue_event(tmp_path):
+def test_tc08_cancelled_order_has_no_revenue_event(tmp_path, observed):
     with build("don_huy", tmp_path) as connection:
-        assert connection.execute("SELECT status FROM orders WHERE order_id = 'O01'").fetchone() == ("CANCELLED",)
-        assert connection.execute("SELECT COUNT(*) FROM lines").fetchone() == (1,)
-        assert connection.execute("SELECT COUNT(*), COALESCE(SUM(revenue_vnd), 0) FROM fact_events").fetchone() == (0, 0)
+        status, = connection.execute("SELECT status FROM orders WHERE order_id = 'O01'").fetchone()
+        lines, = connection.execute("SELECT COUNT(*) FROM lines").fetchone()
+        events, amount = connection.execute("SELECT COUNT(*), COALESCE(SUM(revenue_vnd), 0) FROM fact_events").fetchone()
+        assert (status, lines, events, amount) == ("CANCELLED", 1, 0, 0)
+    observed(order="O01", status=status, lines=lines, events=events, net_revenue_vnd=amount)
 
 
 def test_return_in_later_month_and_repeat_on_same_output(tmp_path):

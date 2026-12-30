@@ -191,6 +191,17 @@ Ví dụ truy vết TC15. Chọn tháng 1 và tất cả danh mục, khu vực t
 - [Thiết kế mô hình, luồng xử lý và đối soát](docs/design.md)
 - [Kế hoạch kiểm thử và minh chứng](docs/test_plan.md)
 - [Phân tích năm câu hỏi từ bộ dữ liệu chính](docs/analysis.md)
+- [Truy vết yêu cầu US01–US08 và tình trạng bàn giao](docs/traceability.md)
+
+## Kiểm tra toàn bộ và lưu minh chứng
+
+```powershell
+.\.venv\Scripts\python.exe -m src.run_checks
+```
+
+Lệnh chạy toàn bộ pytest, thu kết quả từng TC từ JUnit và tái tạo, đối soát, xuất báo cáo bộ chính trong thư mục tạm. Lệnh tạo một thư mục riêng dưới `evidence/runs/` và in đường dẫn của nó. Dùng `--output-dir` để đổi thư mục cha. `test_results.csv` ghi riêng 16 ca bắt buộc. `summary.json` ghi chi tiết quan sát, kết quả pytest, checksum, kiểm tra bộ chính và phiên bản mã. SQLite và JUnit thô chỉ dùng trong thư mục tạm.
+
+Lệnh trả mã khác 0 nếu có ca lỗi, ca bắt buộc thiếu kết quả hoặc thiếu minh chứng, bộ chính không đạt, hay dữ liệu hoặc mã thay đổi trong lúc kiểm tra. Khi có sửa đổi trước commit, báo cáo ghi SHA nền và Git blob của các tệp mã hoặc kiểm thử đã thay đổi. Xem [kết quả Prompt 11](evidence/prompt11/test_results.csv) và [minh chứng JSON](evidence/prompt11/summary.json). [Bảng lịch sử từng chặng](evidence/test_results.csv) vẫn được giữ riêng.
 
 ## Cài đặt và chạy trên Windows
 

@@ -42,7 +42,7 @@ def check_counts(quality, table, counts):
     assert stats["balanced"] is True
 
 
-def test_tc01_complete_schema(tmp_path):
+def test_tc01_complete_schema(tmp_path, observed):
     result = run_pipeline(FIXTURES / "a_o01_cung_thang", tmp_path)
     assert result.returncode == 0, result.stderr
     quality = report(tmp_path)
@@ -56,14 +56,17 @@ def test_tc01_complete_schema(tmp_path):
     assert rejections(tmp_path) == []
     location = {"table": "orders", "source_file": "orders.csv", "source_line": "2", "key": "O01"}
     assert location in csv_rows(tmp_path, "source_rows")
+    observed(exit_code=result.returncode, status=quality["status"], tables=quality["files"], source_row=location)
 
 
-def test_tc02_missing_order_id(tmp_path):
+def test_tc02_missing_order_id(tmp_path, observed):
     output = tmp_path / "output"
     source = FIXTURES / "thieu_order_id"
     result = run_pipeline(source, output)
     assert result.returncode != 0 and "orders.csv" in result.stderr and "order_id" in result.stderr
-    assert set(p.name for p in output.iterdir()) == {"quality_report.json"}
+    first_files = sorted(p.name for p in output.iterdir())
+    assert first_files == ["quality_report.json"]
+    first_exit = result.returncode
     quality = report(output)
     assert quality["status"] == "FAILED"
     assert quality["files"]["orders"]["status"] == "SCHEMA_ERROR"
@@ -79,32 +82,38 @@ def test_tc02_missing_order_id(tmp_path):
     assert result.returncode != 0 and report(output)["status"] == "FAILED"
     assert old_outputs == {p: (p.read_bytes(), p.stat().st_mtime_ns) for folder in ("clean", "rejected")
                            for p in (output / folder).iterdir()}
+    observed(exit_code=first_exit, files_written=first_files, orders=quality["files"]["orders"],
+             retry_exit_code=result.returncode, old_outputs_unchanged=True)
 
 
-def test_tc03_duplicate_line_id(tmp_path):
+def test_tc03_duplicate_line_id(tmp_path, observed):
     result = run_pipeline(FIXTURES / "trung_line_id", tmp_path)
     assert result.returncode == 0, result.stderr
     check_counts(report(tmp_path), "lines", (3, 1, 2))
-    assert [row["line_id"] for row in csv_rows(tmp_path, "lines")] == ["L11"]
+    kept = [row["line_id"] for row in csv_rows(tmp_path, "lines")]
+    assert kept == ["L11"]
     rejected = rejections(tmp_path)
     assert [(row["source_line"], row["key"]) for row in rejected] == [(3, "L12"), (4, "L12")]
     for row in rejected:
         assert row["table"] == "lines" and row["source_file"] == "lines.csv"
         assert row["source_data"]["line_id"] == "L12"
         assert row["reasons"] == [{"code": "DUPLICATE_KEY", "field": "line_id"}]
+    observed(kept=kept, rejected=rejected)
 
 
-def test_tc04_unknown_product(tmp_path):
+def test_tc04_unknown_product(tmp_path, observed):
     result = run_pipeline(FIXTURES / "san_pham_khong_ton_tai", tmp_path)
     assert result.returncode == 0, result.stderr
     check_counts(report(tmp_path), "lines", (2, 1, 1))
     check_counts(report(tmp_path), "returns", (0, 0, 0))
     assert (tmp_path / "clean" / "returns.csv").read_text(encoding="utf-8") == "return_id,line_id,date,qty,refund_vnd\n"
-    assert [row["line_id"] for row in csv_rows(tmp_path, "lines")] == ["L11"]
+    kept = [row["line_id"] for row in csv_rows(tmp_path, "lines")]
+    assert kept == ["L11"]
     rejected, = rejections(tmp_path)
     assert rejected["source_line"] == 3 and rejected["key"] == "L12"
     assert rejected["source_data"]["product_id"] == "P99"
     assert rejected["reasons"] == [{"code": "UNKNOWN_PRODUCT", "field": "product_id"}]
+    observed(kept=kept, rejected=rejected)
 
 
 @pytest.mark.parametrize(("content", "code"), [
