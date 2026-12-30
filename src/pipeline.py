@@ -1,13 +1,16 @@
-"""Chạy US01–US02 và xuất báo cáo chất lượng dữ liệu C01."""
+"""Chạy US01–US04, xuất dữ liệu sạch và SQLite cho C01."""
 
 import argparse
 import csv
 import json
+import shutil
+import sqlite3
 import sys
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .database import DATABASE_NAME, build_database
 from .validate import CSV_COLUMNS, read_table, validate_tables
 
 
@@ -23,14 +26,18 @@ def write_csv(path, columns, rows):
         writer.writerows(rows)
 
 
-def publish_report(report, staging, output_dir):
-    path = staging / REPORT_NAME
+def write_report(path, report):
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8", newline="\n")
+
+
+def publish_report(report, staging, output_dir):
+    path = staging / REPORT_NAME
+    write_report(path, report)
     path.replace(output_dir / REPORT_NAME)
 
 
-def publish_data(clean, rejected, staging, output_dir):
+def stage_data(clean, rejected, staging):
     for table, rows in clean.items():
         write_csv(staging / f"{table}.csv", CSV_COLUMNS[table], (row.values for row in rows))
     write_csv(staging / "source_rows.csv", TRACE_COLUMNS,
@@ -39,12 +46,37 @@ def publish_data(clean, rejected, staging, output_dir):
         for row in rejected:
             stream.write(json.dumps(row.rejection(), ensure_ascii=False) + "\n")
 
-    clean_dir, rejected_dir = output_dir / "clean", output_dir / "rejected"
-    clean_dir.mkdir(exist_ok=True)
-    rejected_dir.mkdir(exist_ok=True)
-    for name in [*(f"{table}.csv" for table in clean), "source_rows.csv"]:
-        (staging / name).replace(clean_dir / name)
-    (staging / REJECTED_NAME).replace(rejected_dir / REJECTED_NAME)
+
+def publish_outputs(staging, output_dir):
+    destinations = [
+        output_dir / "processed" / DATABASE_NAME,
+        *(output_dir / "clean" / f"{table}.csv" for table in CSV_COLUMNS),
+        output_dir / "clean" / "source_rows.csv",
+        output_dir / "rejected" / REJECTED_NAME,
+        output_dir / REPORT_NAME,
+    ]
+    backups = staging / "backups"
+    backups.mkdir()
+    for destination in destinations:
+        destination.parent.mkdir(exist_ok=True)
+        if destination.is_symlink():
+            raise OSError(f"Đầu ra không được là liên kết: {destination}")
+        if destination.exists():
+            shutil.copy2(destination, backups / destination.name)
+
+    published = []
+    try:
+        for destination in destinations:
+            (staging / destination.name).replace(destination)
+            published.append(destination)
+    except OSError:
+        for destination in reversed(published):
+            backup = backups / destination.name
+            if backup.exists():
+                backup.replace(destination)
+            else:
+                destination.unlink(missing_ok=True)
+        raise
 
 
 def process(input_dir, output_dir, staging):
@@ -66,21 +98,32 @@ def process(input_dir, output_dir, staging):
         entry.update(rows_kept=kept, rows_rejected=discarded,
                      balanced=entry["rows_read"] == kept + discarded)
     report.update(warnings=warnings, rejected_rows=len(rejected))
+    database_path = f"processed/{DATABASE_NAME}"
     try:
-        publish_data(clean, rejected, staging, output_dir)
-        publish_report({**report, "status": "SUCCESS"}, staging, output_dir)
+        report["sqlite"] = {"path": database_path, **build_database(staging / DATABASE_NAME, clean)}
+    except (sqlite3.Error, OverflowError, OSError) as error:
+        report["sqlite"] = {"path": database_path, "error": str(error)}
+        report["output_error"] = f"SQLITE_LOAD_FAILED: {error}"
+        publish_report(report, staging, output_dir)
+        return report
+
+    completed_report = {**report, "status": "SUCCESS"}
+    try:
+        stage_data(clean, rejected, staging)
+        write_report(staging / REPORT_NAME, completed_report)
+        publish_outputs(staging, output_dir)
     except OSError as error:
         report["output_error"] = str(error)
         publish_report(report, staging, output_dir)
         return report
-    return {**report, "status": "SUCCESS"}
+    return completed_report
 
 
 def run_pipeline(input_dir, output_dir):
     input_dir, output_dir = input_dir.resolve(), output_dir.resolve()
     project_data = Path(__file__).resolve().parents[1] / "data"
     protected = (input_dir, (project_data / "raw").resolve(), (project_data / "fixtures").resolve())
-    for target in (output_dir, output_dir / "clean", output_dir / "rejected"):
+    for target in (output_dir, output_dir / "clean", output_dir / "rejected", output_dir / "processed"):
         actual = target.resolve()
         if actual != target or any(actual.is_relative_to(path) for path in protected):
             raise ValueError("Chọn --output-dir bên ngoài thư mục nguồn và không qua liên kết.")
@@ -104,7 +147,7 @@ def main():
     parser.add_argument("--input-dir", type=Path, default=Path("data/raw"),
                         help="Thư mục chứa năm tệp CSV. Mặc định là data/raw.")
     parser.add_argument("--output-dir", type=Path, default=Path("data"),
-                        help="Thư mục chứa clean, rejected và báo cáo. Mặc định là data.")
+                        help="Thư mục chứa clean, rejected, processed và báo cáo. Mặc định là data.")
     args = parser.parse_args()
     try:
         report = run_pipeline(args.input_dir, args.output_dir)
@@ -123,6 +166,9 @@ def main():
     for table, entry in report["files"].items():
         print(f"{table}: đọc {entry['rows_read']}, giữ {entry['rows_kept']}, "
               f"cách ly {entry['rows_rejected']}.")
+    database = report["sqlite"]
+    print(f"SQLite: {args.output_dir / database['path']} | "
+          f"SALE {database['events']['SALE']}, RETURN {database['events']['RETURN']}.")
     if report["warnings"]:
         print(f"Cảnh báo: {len(report['warnings'])}. Xem chi tiết trong báo cáo.")
 

@@ -53,5 +53,20 @@
     }
   },
   "warnings": [],
-  "rejected_rows": 3
+  "rejected_rows": 3,
+  "sqlite": {
+    "path": "processed/c01.sqlite3",
+    "foreign_key_check": "PASS",
+    "rows": {
+      "calendar": 90,
+      "products": 10,
+      "orders": 100,
+      "lines": 300,
+      "returns": 22
+    },
+    "events": {
+      "SALE": 270,
+      "RETURN": 22
+    }
+  }
 }

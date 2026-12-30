@@ -8,6 +8,10 @@ __pycache__/
 .cache/
 .streamlit/cache/
 
+# SQLite được tái tạo bằng pipeline
+*.sqlite3
+*.sqlite3-*
+
 # Nhật ký và thông tin xác thực cục bộ
 *.log
 .env

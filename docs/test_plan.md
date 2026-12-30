@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử C01
 
-TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 04 đã chạy TC01–TC04 qua CLI trên bộ mẫu riêng. TC05–TC16 và các ca bổ sung vẫn ở trạng thái `NOT_RUN`.
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 05 đã chạy TC05–TC08 và kiểm tra hồi quy TC01–TC04 trên các bộ mẫu riêng. TC09–TC16 vẫn ở trạng thái `NOT_RUN`.
 
 ## Bộ dữ liệu dùng lại
 
@@ -35,10 +35,10 @@ Các thư mục dưới `data/fixtures/` chứa bộ CSV độc lập và `expec
 | TC02 | US01 | Thiếu `order_id` | Xóa cột `order_id` khỏi tệp `orders` của bộ A, chạy từ bước tiếp nhận. | Báo lỗi, không tổng hợp. | Thông báo nêu rõ cột thiếu và nhật ký dừng trước tổng hợp. | `PASS` |
 | TC03 | US02 | `line_id` lặp | Thêm một bản sao `L12` trong bộ B rồi chạy kiểm tra dữ liệu. | Cách ly/khử trùng có ghi nhận. Theo lựa chọn hiện tại, cách ly cả hai bản ghi `L12` và ghi lý do. | Trích dòng bị cách ly, lý do và số lần xuất hiện của khóa trong bảng sạch. | `PASS` |
 | TC04 | US02 | Sản phẩm không tồn tại | Đổi `product_id` của `L12` trong bộ B thành `P99` chưa có trong `products` rồi kiểm tra. | Cách ly. | Bảng dòng lỗi có `L12`, `P99` và lý do thiếu tham chiếu. | `PASS` |
-| TC05 | US03 | O01 hai dòng | Nạp bộ B riêng. Truy vấn quan hệ đơn–dòng theo `order_id = O01`. | Hai dòng hàng, một đơn. | Danh sách `L11`, `L12`, số dòng và số `order_id` duy nhất. | `NOT_RUN` |
-| TC06 | US03 | Join `returns` nhiều dòng | Nạp bộ C. Xem các bản ghi theo `line_id = L01` trước tổng hợp. | Không nhân đôi doanh thu gốc. Có một sự kiện bán 190.000 và hai sự kiện trả 95.000 mỗi lượt. | Chi tiết ba sự kiện và tổng doanh thu bán gốc. | `NOT_RUN` |
-| TC07 | US04 | Ví dụ O01 sau trả | Nạp bộ A, tổng hợp doanh thu thuần tháng 1 sau khi có `R01`. | 95.000 đồng. | Chi tiết thu 190.000, hoàn 95.000 và kết quả tháng. | `NOT_RUN` |
-| TC08 | US04 | Đơn hủy | Dùng một đơn `CANCELLED` có dòng bán hợp lệ `qty = 1`, `unit_price = 50.000`, `discount_vnd = 0`. Tổng hợp kỳ của đơn. | Không tính doanh thu. | Dòng đơn hủy trong bảng sạch, truy vết tập bán và tổng doanh thu bằng 0. | `NOT_RUN` |
+| TC05 | US03 | O01 hai dòng | Nạp bộ B riêng. Truy vấn quan hệ đơn–dòng theo `order_id = O01`. | Hai dòng hàng, một đơn. | Danh sách `L11`, `L12`, số dòng và số `order_id` duy nhất. | `PASS` |
+| TC06 | US03 | Join `returns` nhiều dòng | Nạp bộ C. Xem các bản ghi theo `line_id = L01` trước tổng hợp. | Không nhân đôi doanh thu gốc. Có một sự kiện bán 190.000 và hai sự kiện trả 95.000 mỗi lượt. | Chi tiết ba sự kiện và tổng doanh thu bán gốc. | `PASS` |
+| TC07 | US04 | Ví dụ O01 sau trả | Nạp bộ A, tổng hợp doanh thu thuần tháng 1 sau khi có `R01`. | 95.000 đồng. | Chi tiết thu 190.000, hoàn 95.000 và kết quả tháng. | `PASS` |
+| TC08 | US04 | Đơn hủy | Dùng một đơn `CANCELLED` có dòng bán hợp lệ `qty = 1`, `unit_price = 50.000`, `discount_vnd = 0`. Tổng hợp kỳ của đơn. | Không tính doanh thu. | Dòng đơn hủy trong bảng sạch, truy vết tập bán và tổng doanh thu bằng 0. | `PASS` |
 | TC09 | US05 | O01 sau trả | Nạp bộ A và tính chỉ số tháng 1. | 35.000 đồng lợi nhuận gộp, 1 đơn. | Giá vốn ròng 60.000, phép tính lợi nhuận và danh sách đơn được đếm. | `NOT_RUN` |
 | TC10 | US05 | Hai dòng cùng O01 | Nạp bộ B riêng. Chọn cả hai danh mục trong tháng 1 rồi đọc số đơn hoàn thành. | Không đếm 2 đơn. Kết quả là 1. | Giá trị KPI, bộ lọc và danh sách `order_id` duy nhất. | `NOT_RUN` |
 | TC11 | US06 | Lọc tháng 1 | Nạp bộ A và chuyển `R01` sang `2026-02-05`. Chọn tháng 1 trên dashboard và chạy SQL độc lập với cùng bộ lọc. | Chỉ số khớp SQL tháng 1. Theo mẫu, doanh thu 190.000, lợi nhuận 70.000, số đơn 1. | Ảnh dashboard có bộ lọc tháng 1 và bảng kết quả SQL. | `NOT_RUN` |
@@ -63,6 +63,27 @@ Chạy bằng Python 3.13 trong `.venv` với các bộ mẫu giả lập đã �
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q tests/test_validation.py -k "tc01 or tc02 or tc03 or tc04"
+```
+
+### Kết quả thực thi Prompt 05
+
+Chạy qua CLI trên Python 3.13 và SQLite của `.venv`. Các truy vấn kiểm tra đọc từ SQLite mà từng ca đã tạo. Bằng chứng tái lập nằm trong [tests/test_sqlite_revenue.py](../tests/test_sqlite_revenue.py) và [báo cáo bộ chính](../data/quality_report.json).
+
+| Kiểm tra | Kết quả thực tế | Hàm kiểm tra |
+| --- | --- | --- |
+| TC05 | `L11` và `L12` cùng tham chiếu `O01`. Bảng `orders` có một dòng. `foreign_key_check` không trả vi phạm. | `test_tc05_two_lines_one_order` |
+| TC06 | `SALE:L01` = 190.000 đồng, `RETURN:R01` và `RETURN:R02` = −95.000 đồng mỗi lượt. Tổng cả kỳ = 0 đồng. | `test_tc06_one_sale_two_returns` |
+| TC07 | Tháng 1 = 95.000 đồng. Theo ngày, 10/01 = 190.000 đồng và 20/01 = −95.000 đồng. | `test_tc07_net_revenue_after_same_month_return` |
+| TC08 | Đơn `O01` có trạng thái `CANCELLED` và còn một dòng hàng trong bảng quan hệ. Có 0 sự kiện và doanh thu 0 đồng. | `test_tc08_cancelled_order_has_no_revenue_event` |
+| O01 trả khác tháng và chạy lặp | Tháng 1 = 190.000 đồng, tháng 2 = −95.000 đồng. Lọc tháng 2, `Điện gia dụng` và `Miền Bắc` vẫn thấy lượt trả. Hai lần chạy cùng đầu ra đều có 1 đơn, 1 dòng, 1 sản phẩm, 1 lượt trả, 90 ngày và 2 sự kiện. | `test_return_in_later_month_and_repeat_on_same_output` |
+| Hồi quy TC01–TC04 | Cả bốn ca đạt với pipeline đã tích hợp nạp SQLite. | `tests/test_validation.py` |
+| Lỗi trước và trong khi xuất | Thiếu cột CSV, thiếu `schema.sql`, lỗi SQL khi tạo sự kiện và lỗi ghi giữa lúc công bố đều báo `FAILED`. Các tệp kết quả hoàn tất trước đó giữ nguyên nội dung và thời gian sửa. | `test_failed_run_keeps_previous_clean_and_sqlite`, `test_publication_failure_restores_files_already_replaced` |
+
+Trên bộ chính `c01-synthetic-v1` seed `42`, hai lần chạy cùng đầu ra đều cho 100 đơn, 300 dòng, 10 sản phẩm, 22 lượt trả và 90 ngày trong SQLite. `fact_events` có 270 sự kiện bán và 22 sự kiện trả. Tổng doanh thu thuần theo tháng lần lượt là 148.983.500, 153.216.500 và 142.521.500 đồng. Không có vi phạm khóa ngoại và SHA-256 của 69 tệp nguồn và bộ mẫu không đổi.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.pipeline
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
 ## Ca bổ sung của nhóm
