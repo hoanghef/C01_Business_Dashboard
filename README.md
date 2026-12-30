@@ -1,6 +1,6 @@
 # C01 — Xây dựng bảng điều khiển phân tích hoạt động kinh doanh
 
-Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline làm sạch CSV và nạp SQLite (US01–US04). Mô đun KPI tính doanh thu thuần, giá vốn ròng, lợi nhuận gộp và số đơn hoàn thành từ SQLite (US05). Màn hình Streamlit đang ở trạng thái khởi tạo.
+Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline làm sạch CSV và nạp SQLite (US01–US04). Dashboard Streamlit hiển thị KPI, biểu đồ Plotly và chi tiết bán/trả với bộ lọc tương tác (US05–US06).
 
 ## Sinh dữ liệu giả lập
 
@@ -48,7 +48,7 @@ Get-Content -LiteralPath (Join-Path $outputDir 'quality_report.json') -Encoding 
 
 Chỉ dùng đầu ra của lần chạy khi báo cáo ghi `SUCCESS`. Pipeline tạo SQLite trong thư mục tạm, bật khóa ngoại trên kết nối ghi, chạy `PRAGMA foreign_key_check` và so số dòng với dữ liệu đã làm sạch. Nếu sai lược đồ đầu vào hoặc nạp SQLite thất bại, báo cáo ghi `FAILED` và giữ nguyên CSV cùng SQLite của lần hoàn tất trước đó. Nếu lần chạy bị ngắt trong lúc xuất, báo cáo có thể còn `IN_PROGRESS`. Tệp `returns.csv` chỉ có tiêu đề hợp lệ được đọc như bảng rỗng.
 
-Chạy lại TC01–TC10 và các kiểm tra bổ sung bằng `.\.venv\Scripts\python.exe -m pytest -q`. Xem kết quả thực tế trong [kế hoạch kiểm thử](docs/test_plan.md).
+Chạy lại TC01–TC12 và các kiểm tra bổ sung bằng `.\.venv\Scripts\python.exe -m pytest -q`. Xem kết quả thực tế trong [kế hoạch kiểm thử](docs/test_plan.md).
 
 ### Xem chi tiết O01 và tổng doanh thu thuần
 
@@ -107,6 +107,35 @@ print(json.dumps(rows, ensure_ascii=False, indent=2))
 O01 bán hai sản phẩm có giá vốn 60.000 đồng mỗi chiếc, nên giá vốn bán là 120.000 đồng. Trả một chiếc làm giảm giá vốn 60.000 đồng vào ngày trả, còn lại 60.000 đồng giá vốn ròng nếu xem cùng kỳ. Doanh thu 95.000 đồng trừ giá vốn ròng 60.000 đồng cho lợi nhuận gộp 35.000 đồng. Chỉ sự kiện bán đóng góp `order_id` vào số đơn. Lọc kỳ chỉ có lượt trả của O01 cho 0 đơn mới.
 
 Chạy các kiểm tra KPI bằng `.\.venv\Scripts\python.exe -m pytest -q tests/test_metrics.py`. Kết quả đã ghi trong [minh chứng Prompt 07](evidence/prompt07_kpis.json).
+
+## Mở dashboard
+
+Từ thư mục gốc trong PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.pipeline
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Mở **Local URL** do Streamlit in ra. Dashboard mặc định đọc `data/quality_report.json` và `data/processed/c01.sqlite3` ở chế độ chỉ đọc. App chỉ hiển thị số liệu khi pipeline đã công bố `SUCCESS`. Bấm **Làm mới dữ liệu** sau khi pipeline chạy lại. App đọc đầu ra mới trên mỗi lần tương tác.
+
+Để mở bộ mẫu mà giữ nguyên dữ liệu chính, dùng `C01_OUTPUT_DIR` trong phiên PowerShell chạy Streamlit:
+
+```powershell
+$out = Join-Path ([IO.Path]::GetTempPath()) ("c01-dashboard-" + [guid]::NewGuid())
+.\.venv\Scripts\python.exe -m src.pipeline --input-dir data/fixtures/o01_tra_khac_thang --output-dir $out
+if ($LASTEXITCODE -ne 0) { throw 'Pipeline bộ mẫu thất bại' }
+$env:C01_OUTPUT_DIR = $out
+.\.venv\Scripts\python.exe -m streamlit run app.py
+# Sau khi dừng Streamlit bằng Ctrl+C
+Remove-Item Env:C01_OUTPUT_DIR
+```
+
+Trong **Bộ lọc**, chọn `01/01/2026` đến `31/01/2026`, danh mục **Điện gia dụng** và khu vực **Miền Bắc** để xem TC11. Với TC12, đổi thư mục đầu vào thành `data/fixtures/ky_trong` rồi chọn `01/03/2026` đến `31/03/2026`. Dùng **Đặt lại bộ lọc** để chọn toàn bộ ngày, danh mục và khu vực.
+
+Giao diện gửi cùng ngày và danh sách lựa chọn tới `calculate_kpis` để tính tổng và từng nhóm, rồi dùng cùng điều kiện SQL cho bảng sự kiện. Cả hai đầu ngày đều được tính. Khi bỏ hết danh mục hoặc khu vực, app gửi `[]` và không có sự kiện khớp. Hoàn trả lọc theo ngày trả, với danh mục và khu vực của giao dịch gốc. Số đơn của bảng tổng đếm lại trên toàn bộ tập bán đã lọc. Bảng **Xem chỉ số theo nhóm** giữ số liệu của các nhóm có đủ giá vốn ngay cả khi tổng đang thiếu giá vốn.
+
+Chạy `.\.venv\Scripts\python.exe -m pytest -q tests/test_dashboard.py` để kiểm tra bộ lọc và giá trị hiển thị bằng Streamlit AppTest. [Minh chứng dashboard](evidence/prompt08_dashboard.json) có các giá trị thực tế và bộ lọc của TC11–TC12.
 
 ## Tài liệu phân tích và thiết kế
 

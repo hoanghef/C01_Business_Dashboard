@@ -1,0 +1,306 @@
+{
+  "started_at": "2026-12-30T12:18:39+07:00",
+  "finished_at": "2026-12-30T12:18:55+07:00",
+  "base_commit": "a7d96f7d900e39c9aa51cf800ba337d1d605251a",
+  "tested_git_blobs": {
+    "app.py": "149bda152859d30ecd5ba01926382944af262117",
+    "src/database.py": "4d12d6f8f3e5923a699cd6a116868087de851ea2",
+    "src/metrics.py": "709702679d46b65580808d5ac950752e85e408e0",
+    "tests/test_dashboard.py": "f2fe9d14fe64cbbb555d2311d351f6f80b500e88",
+    "tests/sql/tc11.sql": "900544450ac8bef1a02af12ea94090328eeed171"
+  },
+  "method": "Streamlit AppTest. Thao tác qua widget và đọc metric, Plotly spec, DataFrame trong cây giao diện.",
+  "packages": {
+    "streamlit": "1.69.0",
+    "plotly": "7.3.0"
+  },
+  "pytest": {
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest -q",
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tc01_tc10_passed": [
+      "test_tc01_complete_schema",
+      "test_tc02_missing_order_id",
+      "test_tc03_duplicate_line_id",
+      "test_tc04_unknown_product",
+      "test_tc05_two_lines_one_order",
+      "test_tc06_one_sale_two_returns",
+      "test_tc07_net_revenue_after_same_month_return",
+      "test_tc08_cancelled_order_has_no_revenue_event",
+      "test_tc09_o01_profit_after_return_in_same_month",
+      "test_tc10_count_once_across_two_categories"
+    ]
+  },
+  "unchanged_input_files": 69,
+  "cases": {
+    "TC11": {
+      "pytest_node": "tests/test_dashboard.py::test_tc11_january_ui_matches_independent_sql",
+      "status": "PASS",
+      "fixture": "o01_tra_khac_thang",
+      "filters": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31",
+        "category": "Điện gia dụng",
+        "region": "Miền Bắc"
+      },
+      "ui": {
+        "net_revenue_vnd": 190000,
+        "gross_profit_vnd": 70000,
+        "completed_orders": 1,
+        "net_cost_vnd": 120000
+      },
+      "independent_sql": {
+        "net_revenue_vnd": 190000,
+        "net_cost_vnd": 120000,
+        "gross_profit_vnd": 70000,
+        "completed_orders": 1
+      },
+      "sql_path": "tests/sql/tc11.sql",
+      "charts": [
+        [
+          {
+            "name": "Doanh thu thuần",
+            "x": [
+              "2026-01"
+            ],
+            "y": [
+              190000
+            ]
+          },
+          {
+            "name": "Lợi nhuận gộp",
+            "x": [
+              "2026-01"
+            ],
+            "y": [
+              70000
+            ]
+          }
+        ],
+        [
+          {
+            "x": [
+              190000
+            ],
+            "y": [
+              "Điện gia dụng"
+            ]
+          }
+        ],
+        [
+          {
+            "x": [
+              190000
+            ],
+            "y": [
+              "Miền Bắc"
+            ]
+          }
+        ]
+      ],
+      "event_ids": [
+        "SALE:L01"
+      ],
+      "fixture_version": "sha256:0599327e2b177439635061fe7fa5cd8abf9c27d4b408ebbf34599c2e28b089b3"
+    },
+    "TC12": {
+      "pytest_node": "tests/test_dashboard.py::test_tc12_empty_march_shows_zero_and_empty_detail",
+      "status": "PASS",
+      "fixture": "ky_trong",
+      "filters": {
+        "start_date": "2026-03-01",
+        "end_date": "2026-03-31"
+      },
+      "ui": {
+        "net_revenue_vnd": 0,
+        "gross_profit_vnd": 0,
+        "completed_orders": 0,
+        "net_cost_vnd": 0
+      },
+      "charts": [
+        [
+          {
+            "name": "Doanh thu thuần",
+            "x": [
+              "2026-03"
+            ],
+            "y": [
+              0
+            ]
+          },
+          {
+            "name": "Lợi nhuận gộp",
+            "x": [
+              "2026-03"
+            ],
+            "y": [
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "x": [],
+            "y": []
+          }
+        ],
+        [
+          {
+            "x": [],
+            "y": []
+          }
+        ]
+      ],
+      "detail_rows": 0,
+      "info": [
+        "Không có sự kiện bán hoặc trả trong phạm vi lọc. Các chỉ số tổng đều bằng 0."
+      ],
+      "fixture_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c"
+    }
+  },
+  "supplemental": {
+    "test_combined_filters_keep_only_return_and_reset_all": {
+      "pytest_node": "tests/test_dashboard.py::test_combined_filters_keep_only_return_and_reset_all",
+      "status": "PASS",
+      "fixture": "o01_tra_khac_thang + O02 và O03",
+      "filters": {
+        "start_date": "2026-02-05",
+        "end_date": "2026-02-05",
+        "categories": [
+          "Điện gia dụng"
+        ],
+        "regions": [
+          "Miền Bắc"
+        ]
+      },
+      "filtered_kpis": {
+        "net_revenue_vnd": -95000,
+        "gross_profit_vnd": -35000,
+        "completed_orders": 0,
+        "net_cost_vnd": -60000
+      },
+      "filtered_charts": [
+        [
+          {
+            "name": "Doanh thu thuần",
+            "x": [
+              "2026-02"
+            ],
+            "y": [
+              -95000
+            ]
+          },
+          {
+            "name": "Lợi nhuận gộp",
+            "x": [
+              "2026-02"
+            ],
+            "y": [
+              -35000
+            ]
+          }
+        ],
+        [
+          {
+            "x": [
+              -95000
+            ],
+            "y": [
+              "Điện gia dụng"
+            ]
+          }
+        ],
+        [
+          {
+            "x": [
+              -95000
+            ],
+            "y": [
+              "Miền Bắc"
+            ]
+          }
+        ]
+      ],
+      "event_ids": [
+        "RETURN:R01"
+      ],
+      "empty_selection_kpis": {
+        "net_revenue_vnd": 0,
+        "gross_profit_vnd": 0,
+        "completed_orders": 0,
+        "net_cost_vnd": 0
+      },
+      "reset_kpis": {
+        "net_revenue_vnd": 225000,
+        "gross_profit_vnd": 95000,
+        "completed_orders": 3,
+        "net_cost_vnd": 130000
+      }
+    },
+    "test_multiple_categories_do_not_add_order_counts": {
+      "pytest_node": "tests/test_dashboard.py::test_multiple_categories_do_not_add_order_counts",
+      "status": "PASS",
+      "fixture": "b_o01_hai_dong",
+      "ui": {
+        "net_revenue_vnd": 120000,
+        "gross_profit_vnd": 50000,
+        "completed_orders": 1,
+        "net_cost_vnd": 70000
+      },
+      "detail_rows": 2
+    },
+    "test_missing_cost_shows_warning_and_gaps": {
+      "pytest_node": "tests/test_dashboard.py::test_missing_cost_shows_warning_and_gaps",
+      "status": "PASS",
+      "fixture": "thieu_cost",
+      "ui": {
+        "net_revenue_vnd": 95000,
+        "gross_profit_vnd": null,
+        "completed_orders": 1,
+        "net_cost_vnd": null
+      },
+      "warning": [
+        "Thiếu dữ liệu giá vốn: 2 sự kiện trong phạm vi lọc."
+      ],
+      "monthly_profit": [
+        null
+      ]
+    },
+    "test_known_groups_still_show_profit_with_partial_missing_cost": {
+      "pytest_node": "tests/test_dashboard.py::test_known_groups_still_show_profit_with_partial_missing_cost",
+      "status": "PASS",
+      "total": {
+        "net_revenue_vnd": 120000,
+        "gross_profit_vnd": null,
+        "completed_orders": 1,
+        "net_cost_vnd": null
+      },
+      "profit_by_category": {
+        "Điện gia dụng": "30.000",
+        "Đồ bếp": "—"
+      },
+      "filtered": {
+        "net_revenue_vnd": 70000,
+        "gross_profit_vnd": 30000,
+        "completed_orders": 1,
+        "net_cost_vnd": 40000
+      }
+    },
+    "test_missing_running_failed_and_replaced_output": {
+      "pytest_node": "tests/test_dashboard.py::test_missing_running_failed_and_replaced_output",
+      "status": "PASS",
+      "missing_report": "Chưa có báo cáo chất lượng. Hãy chạy pipeline trước.",
+      "running": "Pipeline đang xử lý. Bấm Làm mới sau khi pipeline hoàn tất.",
+      "failed": "Lần chạy pipeline gần nhất thất bại (FAILED). orders.csv · MISSING_COLUMNS order_id",
+      "updated": {
+        "net_revenue_vnd": 190000,
+        "gross_profit_vnd": 70000,
+        "completed_orders": 1,
+        "net_cost_vnd": 120000
+      },
+      "missing_sqlite": "Chưa có SQLite. Hãy chạy pipeline để tạo processed/c01.sqlite3."
+    }
+  }
+}

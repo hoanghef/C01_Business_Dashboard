@@ -1,8 +1,201 @@
+"""Bảng điều khiển Streamlit cho dữ liệu bán lẻ giả lập C01."""
+
+import json
+import os
+import sqlite3
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
+from src.database import DATABASE_NAME, open_readonly
+from src.metrics import calculate_kpis, list_events
 
-PROJECT_TITLE = "C01 — Xây dựng bảng điều khiển phân tích hoạt động kinh doanh"
 
-st.set_page_config(page_title=PROJECT_TITLE, layout="wide")
-st.title(PROJECT_TITLE)
-st.info("Chưa có dữ liệu. Dự án đang ở trạng thái khởi tạo.")
+PROJECT_TITLE = "C01 — Bảng điều khiển phân tích hoạt động kinh doanh"
+EVENT_COLUMNS = {
+    "event_date": "Ngày sự kiện", "event_type": "Loại", "event_id": "Mã sự kiện",
+    "order_id": "Mã đơn", "line_id": "Mã dòng", "return_id": "Mã lượt trả",
+    "category": "Danh mục", "region": "Khu vực", "revenue_vnd": "Doanh thu (VND)",
+}
+KPI_COLUMNS = {
+    "net_revenue_vnd": "Doanh thu thuần (VND)", "gross_profit_vnd": "Lợi nhuận gộp (VND)",
+    "completed_orders": "Số đơn hoàn thành", "net_cost_vnd": "Giá vốn ròng (VND)",
+}
+REVENUE_COLOR = "#1b68a0"
+PROFIT_COLOR = "#087e72"
+NEGATIVE_COLOR = "#bd492d"
+
+
+class OutputUnavailable(Exception):
+    """Đầu ra chưa sẵn sàng để đọc."""
+
+
+def file_version(path):
+    info = path.stat()
+    return info.st_ino, info.st_mtime_ns, info.st_size
+
+
+def published_output(output_dir):
+    if (output_dir / ".c01-validation.lock").exists():
+        raise OutputUnavailable("Pipeline đang chạy. Bấm Làm mới sau khi pipeline hoàn tất.")
+    report = output_dir / "quality_report.json"
+    db_path = output_dir / "processed" / DATABASE_NAME
+    try:
+        report_version = file_version(report)
+        quality = json.loads(report.read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        raise OutputUnavailable("Chưa có báo cáo chất lượng. Hãy chạy pipeline trước.") from error
+    except (OSError, UnicodeError, ValueError) as error:
+        raise OutputUnavailable("Không đọc được quality_report.json. Hãy chạy lại pipeline.") from error
+    if not isinstance(quality, dict):
+        raise OutputUnavailable("Báo cáo chất lượng không hợp lệ. Hãy chạy lại pipeline.")
+    if quality.get("status") == "IN_PROGRESS":
+        raise OutputUnavailable("Pipeline đang xử lý. Bấm Làm mới sau khi pipeline hoàn tất.")
+    if quality.get("status") == "FAILED":
+        errors = [f"{entry['source_file']} · {issue['code']} " + ", ".join(issue.get("columns", []))
+                  for entry in quality.get("files", {}).values() for issue in entry.get("errors", [])]
+        reason = " | ".join(errors) or "Xem lý do trong quality_report.json."
+        raise OutputUnavailable(f"Lần chạy pipeline gần nhất thất bại (FAILED). {reason}")
+    if quality.get("status") != "SUCCESS":
+        raise OutputUnavailable("Đầu ra chưa được xác nhận thành công. Hãy chạy lại pipeline.")
+    try:
+        return db_path, (report_version, file_version(db_path))
+    except FileNotFoundError as error:
+        raise OutputUnavailable("Chưa có SQLite. Hãy chạy pipeline để tạo processed/c01.sqlite3.") from error
+
+
+def reset_filters(first, last, categories, regions):
+    st.session_state.update(start_date=first, end_date=last, categories=list(categories), regions=list(regions))
+
+
+def render_filters(connection, output_dir):
+    first, last = connection.execute("SELECT MIN(date), MAX(date) FROM calendar").fetchone()
+    first, last = (date.fromisoformat(day) if day is not None else None for day in (first, last))
+    categories = tuple(value for (value,) in connection.execute("SELECT DISTINCT category FROM products ORDER BY category"))
+    regions = tuple(value for (value,) in connection.execute("SELECT DISTINCT region FROM orders ORDER BY region"))
+    domain = str(output_dir), first, last, categories, regions
+    if st.session_state.get("filter_domain") != domain or any(
+        key not in st.session_state for key in ("start_date", "end_date", "categories", "regions")
+    ):
+        reset_filters(first, last, categories, regions)
+        st.session_state.filter_domain = domain
+
+    with st.sidebar:
+        st.header("Bộ lọc")
+        st.button("Đặt lại bộ lọc", key="reset_filters", on_click=reset_filters,
+                  args=(first, last, categories, regions), width="stretch")
+        start = st.date_input("Ngày bắt đầu", min_value=first, max_value=last, key="start_date", format="DD/MM/YYYY")
+        end = st.date_input("Ngày kết thúc", min_value=first, max_value=last, key="end_date", format="DD/MM/YYYY")
+        selected_categories = st.multiselect("Danh mục", categories, key="categories")
+        selected_regions = st.multiselect("Khu vực", regions, key="regions")
+        st.caption("Tính cả hai đầu ngày. Danh mục hoặc khu vực để trống sẽ không chọn sự kiện nào.")
+    return dict(start_date=start, end_date=end, categories=selected_categories, regions=selected_regions)
+
+
+def number(value):
+    return "—" if value is None else f"{value:,}".replace(",", ".")
+
+
+def show_cards(total):
+    for column, (key, label) in zip(st.columns(4), KPI_COLUMNS.items()):
+        column.metric(label, number(total[key]), border=True)
+    if total["status"] == "MISSING_COST":
+        st.warning(f"Thiếu dữ liệu giá vốn: {total['missing_cost_events']} sự kiện trong phạm vi lọc.")
+    if total["event_count"] == 0:
+        st.info("Không có sự kiện bán hoặc trả trong phạm vi lọc. Các chỉ số tổng đều bằng 0.")
+
+
+def monthly_chart(rows):
+    chart = go.Figure()
+    for field, name, color in (
+        ("net_revenue_vnd", "Doanh thu thuần", REVENUE_COLOR),
+        ("gross_profit_vnd", "Lợi nhuận gộp", PROFIT_COLOR),
+    ):
+        chart.add_scatter(x=[row["group"] for row in rows], y=[row[field] for row in rows],
+                          name=name, mode="lines+markers", connectgaps=False,
+                          line=dict(color=color, width=3), hovertemplate="%{x}<br>%{y:,d} VND")
+    chart.update_xaxes(title_text="Tháng", type="category")
+    chart.update_yaxes(title_text="VND", zeroline=True, tickformat=",d")
+    chart.update_layout(height=310, margin=dict(l=12, r=12, t=12, b=12), legend=dict(orientation="h"))
+    return chart
+
+
+def revenue_bars(rows):
+    ordered = sorted(rows, key=lambda row: row["net_revenue_vnd"])
+    amounts = [row["net_revenue_vnd"] for row in ordered]
+    chart = go.Figure(go.Bar(
+        x=amounts, y=[row["group"] for row in ordered], orientation="h",
+        marker_color=[NEGATIVE_COLOR if amount < 0 else REVENUE_COLOR for amount in amounts],
+        hovertemplate="%{y}<br>%{x:,d} VND<extra></extra>",
+    ))
+    if not rows:
+        chart.add_annotation(text="Không có sự kiện", x=0.5, y=0.5, xref="paper", yref="paper", showarrow=False)
+    chart.update_xaxes(title_text="VND", zeroline=True, tickformat=",d")
+    chart.update_yaxes(automargin=True, showticklabels=bool(rows))
+    chart.update_layout(height=255, margin=dict(l=12, r=12, t=12, b=12))
+    return chart
+
+
+def show_dashboard(total, groups, events):
+    show_cards(total)
+    st.subheader("Xu hướng theo tháng")
+    st.plotly_chart(monthly_chart(groups["month"]), key="monthly_chart", width="stretch")
+    by_category, by_region = st.columns(2)
+    with by_category:
+        st.subheader("Doanh thu theo danh mục")
+        st.plotly_chart(revenue_bars(groups["category"]), key="category_chart", width="stretch")
+    with by_region:
+        st.subheader("Doanh thu theo khu vực")
+        st.plotly_chart(revenue_bars(groups["region"]), key="region_chart", width="stretch")
+
+    with st.expander("Xem chỉ số theo nhóm"):
+        for label, group, tab in zip(("Tháng", "Danh mục", "Khu vực"), ("month", "category", "region"),
+                                     st.tabs(["Tháng", "Danh mục", "Khu vực"])):
+            records = [{label: row["group"], **{title: number(row[key]) for key, title in KPI_COLUMNS.items()},
+                        "Trạng thái": row["status_label"]} for row in groups[group]]
+            tab.dataframe(pd.DataFrame(records, columns=[label, *KPI_COLUMNS.values(), "Trạng thái"]),
+                          hide_index=True, width="stretch")
+
+    st.subheader("Chi tiết bán và trả hàng")
+    frame = pd.DataFrame(events, columns=list(EVENT_COLUMNS)).rename(columns=EVENT_COLUMNS)
+    frame["Loại"] = frame["Loại"].map({"SALE": "Bán", "RETURN": "Trả"})
+    st.dataframe(frame, hide_index=True, width="stretch",
+                 column_config={"Doanh thu (VND)": st.column_config.NumberColumn(format="%d")})
+
+
+def main():
+    st.set_page_config(page_title=PROJECT_TITLE, layout="wide")
+    st.title(PROJECT_TITLE)
+    st.caption("Dữ liệu bán lẻ giả lập. Các chỉ số tiền tệ tính bằng VND.")
+    st.sidebar.button("Làm mới dữ liệu", width="stretch")
+    output_dir = Path(os.environ.get("C01_OUTPUT_DIR") or (Path(__file__).resolve().parent / "data")).resolve()
+    try:
+        db_path, version = published_output(output_dir)
+        with open_readonly(db_path) as connection:
+            connection.execute("BEGIN")
+            filters = render_filters(connection, output_dir)
+            start, end = filters["start_date"], filters["end_date"]
+            if start is not None and end is not None and start > end:
+                st.warning("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
+                return
+            total, = calculate_kpis(connection, **filters)
+            groups = {group: calculate_kpis(connection, group_by=group, **filters)
+                      for group in ("month", "category", "region")}
+            events = list_events(connection, **filters)
+        if version != published_output(output_dir)[1]:
+            raise OutputUnavailable("Kết quả pipeline vừa thay đổi. Bấm Làm mới để đọc lần chạy mới nhất.")
+    except OutputUnavailable as error:
+        st.warning(str(error))
+        st.code(r".\.venv\Scripts\python.exe -m src.pipeline", language="powershell")
+        return
+    except (OSError, sqlite3.Error):
+        st.warning("Không đọc được SQLite. Hãy kiểm tra đầu ra pipeline rồi bấm Làm mới dữ liệu.")
+        return
+    show_dashboard(total, groups, events)
+
+
+if __name__ == "__main__":
+    main()

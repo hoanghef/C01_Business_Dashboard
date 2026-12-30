@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử C01
 
-TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 06 lưu minh chứng TC01–TC08. Prompt 07 xác nhận TC09–TC10 và chạy lại toàn bộ bộ kiểm thử. TC11–TC16 vẫn ở trạng thái `NOT_RUN`.
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 06 lưu minh chứng TC01–TC08, Prompt 07 xác nhận TC09–TC10, và Prompt 08 xác nhận TC11–TC12 qua Streamlit AppTest. TC13–TC16 vẫn ở trạng thái `NOT_RUN`.
 
 ## Bộ dữ liệu dùng lại
 
@@ -41,8 +41,8 @@ Các thư mục dưới `data/fixtures/` chứa bộ CSV độc lập và `expec
 | TC08 | US04 | Đơn hủy | Dùng một đơn `CANCELLED` có dòng bán hợp lệ `qty = 1`, `unit_price = 50.000`, `discount_vnd = 0`. Tổng hợp kỳ của đơn. | Không tính doanh thu. | Dòng đơn hủy trong bảng sạch, truy vết tập bán và tổng doanh thu bằng 0. | `PASS` |
 | TC09 | US05 | O01 sau trả | Nạp bộ A và tính chỉ số tháng 1. | 35.000 đồng lợi nhuận gộp, 1 đơn. | Giá vốn ròng 60.000, phép tính lợi nhuận và danh sách đơn được đếm. | `PASS` |
 | TC10 | US05 | Hai dòng cùng O01 | Nạp bộ B riêng. Chọn cả hai danh mục trong tháng 1 rồi đọc số đơn hoàn thành. | Không đếm 2 đơn. Kết quả là 1. | Giá trị KPI, bộ lọc và danh sách `order_id` duy nhất. | `PASS` |
-| TC11 | US06 | Lọc tháng 1 | Nạp bộ A và chuyển `R01` sang `2026-02-05`. Chọn tháng 1 trên dashboard và chạy SQL độc lập với cùng bộ lọc. | Chỉ số khớp SQL tháng 1. Theo mẫu, doanh thu 190.000, lợi nhuận 70.000, số đơn 1. | Ảnh dashboard có bộ lọc tháng 1 và bảng kết quả SQL. | `NOT_RUN` |
-| TC12 | US06 | Kỳ không có dữ liệu | Nạp bộ A, giữ lịch tháng 3 và chọn tháng 3. | 0 hoặc không có dữ liệu, không lỗi. Giao diện dự kiến hiển thị 0 kèm thông báo kỳ trống. | Ảnh KPI, biểu đồ và thông báo kỳ trống. | `NOT_RUN` |
+| TC11 | US06 | Lọc tháng 1 | Nạp `o01_tra_khac_thang`, chọn tháng 1 trên dashboard và chạy SQL độc lập với cùng bộ lọc. | Chỉ số khớp SQL tháng 1. Doanh thu 190.000, giá vốn 120.000, lợi nhuận 70.000 đồng và 1 đơn. | Bộ lọc, thẻ KPI và kết quả SQL được ghi qua AppTest. | `PASS` |
+| TC12 | US06 | Kỳ không có dữ liệu | Nạp `ky_trong`, giữ lịch tháng 3 và chọn tháng 3. | 0 hoặc không có dữ liệu, không lỗi. Giao diện hiển thị 0 kèm thông báo kỳ trống. | Kết quả AppTest của KPI, biểu đồ, bảng sự kiện và thông báo. | `PASS` |
 | TC13 | US07 | Tổng theo danh mục | Nạp bộ B và đối soát doanh thu tháng 1 theo danh mục, sau đó tính tổng trực tiếp trong cùng phạm vi. | Khớp tổng chung. `70.000 + 50.000 = 120.000`. | Bảng theo danh mục, tổng chung và sai lệch bằng 0. | `NOT_RUN` |
 | TC14 | US07 | Sai lệch 1.000 | Dùng doanh thu tháng 1 của bộ A. Giữ kết quả SQL ở 95.000 và chỉ sửa bản sao kết quả ứng dụng dùng để đối soát thành 96.000. Chạy đối soát. | Báo sai lệch, không đánh dấu đạt. Kết quả đối soát hiển thị `+1.000` đồng và **Không khớp**. | Bản ghi hai đầu vào so sánh, dấu sai lệch, trạng thái đối soát và kết quả ca. | `NOT_RUN` |
 | TC15 | US08 | Câu hỏi khu vực doanh thu cao | Nạp bộ A và thêm O02 hoàn thành trong tháng 1 ở `Miền Nam`, có một dòng mang về 80.000. Chọn tháng 1, tất cả khu vực và danh mục rồi xếp doanh thu thuần. | Có phép tính và bộ lọc. `Miền Bắc` dẫn đầu với 95.000 so với 80.000 của `Miền Nam`. | Trích báo cáo có số liệu, xếp hạng, công thức và phạm vi lọc. | `NOT_RUN` |
@@ -105,6 +105,22 @@ Kiểm tra thêm ở cấp hàm xác nhận kỳ hoàn khác tháng, kỳ trốn
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q tests/test_metrics.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+### Kết quả thực thi Prompt 08
+
+[Bảng theo dõi](../evidence/test_results.csv) và [minh chứng AppTest](../evidence/prompt08_dashboard.json) ghi giá trị thẻ KPI, dữ liệu biểu đồ và sự kiện hiển thị sau thao tác trên widget. Hai ca dùng SQLite sinh vào thư mục tạm. `code_sha` của TC11–TC12 nhận diện blob `app.py` đã chạy. JSON ghi các blob mã liên quan và commit nền. Phương pháp kiểm tra là AppTest, không dùng ảnh chụp trình duyệt.
+
+| Ca | Bộ lọc và kết quả thực tế | Hàm kiểm tra |
+| --- | --- | --- |
+| TC11 | `o01_tra_khac_thang`, 01–31/01/2026, `Điện gia dụng`, `Miền Bắc`. UI và [SQL riêng TC11](../tests/sql/tc11.sql) cùng trả doanh thu 190.000, giá vốn 120.000, lợi nhuận 70.000 đồng và 1 đơn. Bảng chỉ có `SALE:L01`. | `test_tc11_january_ui_matches_independent_sql` |
+| TC12 | `ky_trong`, 01–31/03/2026. Bốn KPI bằng 0. Xu hướng tháng 3 bằng 0, biểu đồ phân tổ không có điểm và bảng sự kiện có 0 dòng. Có thông báo kỳ trống. | `test_tc12_empty_march_shows_zero_and_empty_detail` |
+
+Kiểm tra thêm xác nhận bộ lọc kết hợp chỉ giữ `RETURN:R01`, doanh thu −95.000 đồng và 0 đơn. Chọn rỗng cho 0 và nút đặt lại khôi phục toàn bộ. Khi thiếu giá vốn, UI hiện cảnh báo, giữ doanh thu và số đơn, để trống giá vốn và lợi nhuận ở nhóm bị ảnh hưởng. App ẩn số liệu khi thiếu đầu ra, pipeline đang chạy hoặc `FAILED` và đọc kết quả thay thế ở lần chạy kế tiếp. Cảnh báo thiếu giá vốn trên UI là một phần của TC16. TC16 vẫn cần xác nhận báo cáo nghiệp vụ. SQL của TC11 chỉ phục vụ ca kiểm thử này, còn đối soát tổng quát thuộc US07.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_dashboard.py
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 

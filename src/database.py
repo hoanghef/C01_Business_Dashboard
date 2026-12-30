@@ -12,6 +12,11 @@ SQL_DIR = Path(__file__).resolve().parents[1] / "sql"
 LOAD_ORDER = ("calendar", "products", "orders", "lines", "returns")
 
 
+def open_readonly(path):
+    uri = Path(path).resolve().as_uri()
+    return closing(sqlite3.connect(f"{uri}?mode=ro", uri=True))
+
+
 def build_database(path, clean):
     with closing(sqlite3.connect(path)) as connection:
         connection.execute("PRAGMA foreign_keys = ON")
