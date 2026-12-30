@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử C01
 
-TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 06 đã xác nhận lại TC01–TC08 trên bộ mẫu riêng và lưu minh chứng cho từng ca. TC09–TC16 vẫn ở trạng thái `NOT_RUN`.
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 06 lưu minh chứng TC01–TC08. Prompt 07 xác nhận TC09–TC10 và chạy lại toàn bộ bộ kiểm thử. TC11–TC16 vẫn ở trạng thái `NOT_RUN`.
 
 ## Bộ dữ liệu dùng lại
 
@@ -39,8 +39,8 @@ Các thư mục dưới `data/fixtures/` chứa bộ CSV độc lập và `expec
 | TC06 | US03 | Join `returns` nhiều dòng | Nạp bộ C. Xem các bản ghi theo `line_id = L01` trước tổng hợp. | Không nhân đôi doanh thu gốc. Có một sự kiện bán 190.000 và hai sự kiện trả 95.000 mỗi lượt. | Chi tiết ba sự kiện và tổng doanh thu bán gốc. | `PASS` |
 | TC07 | US04 | Ví dụ O01 sau trả | Nạp bộ A, tổng hợp doanh thu thuần tháng 1 sau khi có `R01`. | 95.000 đồng. | Chi tiết thu 190.000, hoàn 95.000 và kết quả tháng. | `PASS` |
 | TC08 | US04 | Đơn hủy | Dùng một đơn `CANCELLED` có dòng bán hợp lệ `qty = 1`, `unit_price = 50.000`, `discount_vnd = 0`. Tổng hợp kỳ của đơn. | Không tính doanh thu. | Dòng đơn hủy trong bảng sạch, truy vết tập bán và tổng doanh thu bằng 0. | `PASS` |
-| TC09 | US05 | O01 sau trả | Nạp bộ A và tính chỉ số tháng 1. | 35.000 đồng lợi nhuận gộp, 1 đơn. | Giá vốn ròng 60.000, phép tính lợi nhuận và danh sách đơn được đếm. | `NOT_RUN` |
-| TC10 | US05 | Hai dòng cùng O01 | Nạp bộ B riêng. Chọn cả hai danh mục trong tháng 1 rồi đọc số đơn hoàn thành. | Không đếm 2 đơn. Kết quả là 1. | Giá trị KPI, bộ lọc và danh sách `order_id` duy nhất. | `NOT_RUN` |
+| TC09 | US05 | O01 sau trả | Nạp bộ A và tính chỉ số tháng 1. | 35.000 đồng lợi nhuận gộp, 1 đơn. | Giá vốn ròng 60.000, phép tính lợi nhuận và danh sách đơn được đếm. | `PASS` |
+| TC10 | US05 | Hai dòng cùng O01 | Nạp bộ B riêng. Chọn cả hai danh mục trong tháng 1 rồi đọc số đơn hoàn thành. | Không đếm 2 đơn. Kết quả là 1. | Giá trị KPI, bộ lọc và danh sách `order_id` duy nhất. | `PASS` |
 | TC11 | US06 | Lọc tháng 1 | Nạp bộ A và chuyển `R01` sang `2026-02-05`. Chọn tháng 1 trên dashboard và chạy SQL độc lập với cùng bộ lọc. | Chỉ số khớp SQL tháng 1. Theo mẫu, doanh thu 190.000, lợi nhuận 70.000, số đơn 1. | Ảnh dashboard có bộ lọc tháng 1 và bảng kết quả SQL. | `NOT_RUN` |
 | TC12 | US06 | Kỳ không có dữ liệu | Nạp bộ A, giữ lịch tháng 3 và chọn tháng 3. | 0 hoặc không có dữ liệu, không lỗi. Giao diện dự kiến hiển thị 0 kèm thông báo kỳ trống. | Ảnh KPI, biểu đồ và thông báo kỳ trống. | `NOT_RUN` |
 | TC13 | US07 | Tổng theo danh mục | Nạp bộ B và đối soát doanh thu tháng 1 theo danh mục, sau đó tính tổng trực tiếp trong cùng phạm vi. | Khớp tổng chung. `70.000 + 50.000 = 120.000`. | Bảng theo danh mục, tổng chung và sai lệch bằng 0. | `NOT_RUN` |
@@ -88,9 +88,25 @@ Trên bộ chính `c01-synthetic-v1` seed `42`, hai lần chạy cùng đầu ra
 
 ### Minh chứng xác nhận tuần 2 (Prompt 06)
 
-[Bảng kết quả TC01–TC08](../evidence/test_results.csv) ghi lệnh, kết quả mong đợi, kết quả thực tế, thời điểm và phiên bản dữ liệu cho từng ca. Cột `evidence_key` chỉ tới mục `cases.TCxx` tương ứng trong [kết quả chạy và truy vấn SQLite](../evidence/week2_run.json). Tệp JSON còn lưu số dòng theo bảng, giá trị kiểm tra khóa ngoại, dấu vết cách ly, checksum và mẫu O01 trả khác tháng. Phiên bản mã thực thi là `b38fe013d3e2ddc76a1cc6e3e52153ede3c68980`. Commit bổ sung minh chứng có SHA riêng.
+[Bảng kết quả kiểm thử](../evidence/test_results.csv) giữ các dòng lịch sử TC01–TC08 với lệnh, kết quả mong đợi, kết quả thực tế, thời điểm và phiên bản dữ liệu. Với TC01–TC08, cột `evidence_key` chỉ tới mục `cases.TCxx` trong [kết quả chạy và truy vấn SQLite tuần 2](../evidence/week2_run.json). Tệp JSON còn lưu số dòng theo bảng, giá trị kiểm tra khóa ngoại, dấu vết cách ly, checksum và mẫu O01 trả khác tháng. Phiên bản mã thực thi tuần 2 là `b38fe013d3e2ddc76a1cc6e3e52153ede3c68980`.
 
 Pipeline chạy trên bộ chính và 10 bộ mẫu với thư mục đầu ra tạm. TC02 trả mã 2 đúng như mong đợi. Các ca TC01–TC08 đều đạt, và pytest ghi nhận 21 ca đạt. Xem [báo cáo tuần 2 và hướng dẫn demo](weekly/week2.md) để chạy lại O01 và truy vết `L_ERR_PRODUCT`.
+
+### Kết quả thực thi Prompt 07
+
+Hai dòng TC09–TC10 trong [bảng kết quả](../evidence/test_results.csv) liên kết đến số liệu thực tế trong [minh chứng KPI](../evidence/prompt07_kpis.json). `code_sha` cho hai ca này là mã Git blob của nội dung `src/metrics.py` đã chạy. Tệp JSON ghi cả blob kiểm thử và commit nền để đối chiếu. SQLite được sinh vào thư mục tạm từ dữ liệu giả lập.
+
+| Ca | Kết quả thực tế | Hàm kiểm tra |
+| --- | --- | --- |
+| TC09 | Tháng 1 có doanh thu 95.000, giá vốn ròng 60.000, lợi nhuận gộp 35.000 đồng và 1 đơn. | `test_tc09_o01_profit_after_return_in_same_month` |
+| TC10 | Bộ B có hai danh mục. Mỗi danh mục có 1 đơn. Khi chọn cả hai, tổng đếm lại theo `order_id` và vẫn là 1. | `test_tc10_count_once_across_two_categories` |
+
+Kiểm tra thêm ở cấp hàm xác nhận kỳ hoàn khác tháng, kỳ trống, lượt trả nhiều lần có số lượng khác nhau, `cost = 0`, nhóm thiếu giá vốn, lọc riêng danh mục đủ giá vốn và kỳ chỉ có lượt trả thiếu giá vốn gốc. Kiểm tra thiếu giá vốn chuẩn bị cho TC16. TC16 cần kết quả trên dashboard và báo cáo nên vẫn `NOT_RUN`. Bộ chính giữ nguyên doanh thu thuần theo tháng của Prompt 05, và cả 30 ca pytest đều đạt, gồm hồi quy TC01–TC08.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_metrics.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
 ## Ca bổ sung của nhóm
 

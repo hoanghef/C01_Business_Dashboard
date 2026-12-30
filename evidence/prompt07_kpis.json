@@ -1,0 +1,282 @@
+{
+  "started_at": "2026-12-30T12:07:44+07:00",
+  "base_commit": "2d899364967fe099ddcf2d8b42bb2ef4cb80c8dc",
+  "tested_git_blobs": {
+    "src/metrics.py": "7808f66334fb4d167f25e4d5a5284552b4e30b06",
+    "tests/test_metrics.py": "cce3ee8822dfdda92547193ea73a7d97a325bd5c"
+  },
+  "pytest": {
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest -q",
+    "exit_code": 0,
+    "tests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tc01_tc08_passed": [
+      "test_tc01_complete_schema",
+      "test_tc02_missing_order_id",
+      "test_tc03_duplicate_line_id",
+      "test_tc04_unknown_product",
+      "test_tc05_two_lines_one_order",
+      "test_tc06_one_sale_two_returns",
+      "test_tc07_net_revenue_after_same_month_return",
+      "test_tc08_cancelled_order_has_no_revenue_event"
+    ]
+  },
+  "cases": {
+    "TC09": {
+      "fixture": "data/fixtures/a_o01_cung_thang",
+      "fixture_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c",
+      "pytest_node": "tests/test_metrics.py::test_tc09_o01_profit_after_return_in_same_month",
+      "status": "PASS",
+      "executed_at": "2026-12-30T12:07:54+07:00",
+      "filters": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31"
+      },
+      "expected": {
+        "net_revenue_vnd": 95000,
+        "net_cost_vnd": 60000,
+        "gross_profit_vnd": 35000,
+        "completed_orders": 1
+      },
+      "actual": {
+        "group": null,
+        "net_revenue_vnd": 95000,
+        "net_cost_vnd": 60000,
+        "gross_profit_vnd": 35000,
+        "completed_orders": 1,
+        "event_count": 2,
+        "missing_cost_events": 0,
+        "status": "OK",
+        "status_label": "Đủ dữ liệu giá vốn"
+      }
+    },
+    "TC10": {
+      "fixture": "data/fixtures/b_o01_hai_dong",
+      "fixture_version": "sha256:d494f4900f3dafccc913e8edbc19e9ce112be00898913a95589301f57823b18a",
+      "pytest_node": "tests/test_metrics.py::test_tc10_count_once_across_two_categories",
+      "status": "PASS",
+      "executed_at": "2026-12-30T12:07:54+07:00",
+      "filters": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31",
+        "categories": [
+          "Điện gia dụng",
+          "Đồ bếp"
+        ]
+      },
+      "expected": {
+        "net_revenue_vnd": 120000,
+        "net_cost_vnd": 70000,
+        "gross_profit_vnd": 50000,
+        "completed_orders": 1
+      },
+      "actual": {
+        "group": null,
+        "net_revenue_vnd": 120000,
+        "net_cost_vnd": 70000,
+        "gross_profit_vnd": 50000,
+        "completed_orders": 1,
+        "event_count": 2,
+        "missing_cost_events": 0,
+        "status": "OK",
+        "status_label": "Đủ dữ liệu giá vốn"
+      },
+      "by_category": [
+        {
+          "group": "Điện gia dụng",
+          "net_revenue_vnd": 70000,
+          "net_cost_vnd": 40000,
+          "gross_profit_vnd": 30000,
+          "completed_orders": 1,
+          "event_count": 1,
+          "missing_cost_events": 0,
+          "status": "OK",
+          "status_label": "Đủ dữ liệu giá vốn"
+        },
+        {
+          "group": "Đồ bếp",
+          "net_revenue_vnd": 50000,
+          "net_cost_vnd": 30000,
+          "gross_profit_vnd": 20000,
+          "completed_orders": 1,
+          "event_count": 1,
+          "missing_cost_events": 0,
+          "status": "OK",
+          "status_label": "Đủ dữ liệu giá vốn"
+        }
+      ]
+    }
+  },
+  "supplemental": {
+    "different_months": {
+      "actual": [
+        {
+          "group": "2026-01",
+          "net_revenue_vnd": 190000,
+          "net_cost_vnd": 120000,
+          "gross_profit_vnd": 70000,
+          "completed_orders": 1,
+          "event_count": 1,
+          "missing_cost_events": 0,
+          "status": "OK",
+          "status_label": "Đủ dữ liệu giá vốn"
+        },
+        {
+          "group": "2026-02",
+          "net_revenue_vnd": -95000,
+          "net_cost_vnd": -60000,
+          "gross_profit_vnd": -35000,
+          "completed_orders": 0,
+          "event_count": 1,
+          "missing_cost_events": 0,
+          "status": "OK",
+          "status_label": "Đủ dữ liệu giá vốn"
+        }
+      ],
+      "fixture": "o01_tra_khac_thang",
+      "pytest_node": "test_return_in_later_month_is_negative_without_a_new_order"
+    },
+    "empty_month": {
+      "actual": {
+        "group": "2026-03",
+        "net_revenue_vnd": 0,
+        "net_cost_vnd": 0,
+        "gross_profit_vnd": 0,
+        "completed_orders": 0,
+        "event_count": 0,
+        "missing_cost_events": 0,
+        "status": "EMPTY",
+        "status_label": "Kỳ trống"
+      },
+      "fixture": "ky_trong",
+      "pytest_node": "test_empty_period_has_zero_absolute_kpis"
+    },
+    "zero_cost": {
+      "actual": {
+        "group": null,
+        "net_revenue_vnd": 95000,
+        "net_cost_vnd": 0,
+        "gross_profit_vnd": 95000,
+        "completed_orders": 1,
+        "event_count": 2,
+        "missing_cost_events": 0,
+        "status": "OK",
+        "status_label": "Đủ dữ liệu giá vốn"
+      },
+      "fixture": "a_o01_cung_thang, L01.cost=0",
+      "pytest_node": "test_zero_unit_cost_is_known_for_sale_and_return"
+    },
+    "partial_cost": {
+      "actual": {
+        "group": null,
+        "net_revenue_vnd": 120000,
+        "net_cost_vnd": null,
+        "gross_profit_vnd": null,
+        "completed_orders": 1,
+        "event_count": 2,
+        "missing_cost_events": 1,
+        "status": "MISSING_COST",
+        "status_label": "Thiếu dữ liệu giá vốn"
+      },
+      "fixture": "b_o01_hai_dong, L12.cost=NULL",
+      "pytest_node": "test_missing_cost_only_blocks_profit_in_selected_scope"
+    },
+    "known_category": {
+      "actual": {
+        "group": null,
+        "net_revenue_vnd": 70000,
+        "net_cost_vnd": 40000,
+        "gross_profit_vnd": 30000,
+        "completed_orders": 1,
+        "event_count": 1,
+        "missing_cost_events": 0,
+        "status": "OK",
+        "status_label": "Đủ dữ liệu giá vốn"
+      },
+      "filter": "Điện gia dụng",
+      "pytest_node": "test_missing_cost_only_blocks_profit_in_selected_scope"
+    },
+    "unknown_cost_return": {
+      "actual": {
+        "group": null,
+        "net_revenue_vnd": -95000,
+        "net_cost_vnd": null,
+        "gross_profit_vnd": null,
+        "completed_orders": 0,
+        "event_count": 1,
+        "missing_cost_events": 1,
+        "status": "MISSING_COST",
+        "status_label": "Thiếu dữ liệu giá vốn"
+      },
+      "fixture": "o01_tra_khac_thang, L01.cost=NULL, tháng 2",
+      "pytest_node": "test_unknown_original_cost_is_reported_in_return_only_period"
+    },
+    "empty_selection": {
+      "actual": {
+        "group": null,
+        "net_revenue_vnd": 0,
+        "net_cost_vnd": 0,
+        "gross_profit_vnd": 0,
+        "completed_orders": 0,
+        "event_count": 0,
+        "missing_cost_events": 0,
+        "status": "EMPTY",
+        "status_label": "Kỳ trống"
+      },
+      "filter": "categories=[]",
+      "pytest_node": "test_filter_dates_are_inclusive_and_empty_selection_matches_nothing"
+    }
+  },
+  "main": {
+    "net_revenue_vnd": 444721500,
+    "matched_prompt05_monthly_revenue": [
+      {
+        "group": "2026-01",
+        "net_revenue_vnd": 148983500,
+        "net_cost_vnd": 107050850,
+        "gross_profit_vnd": 41932650,
+        "completed_orders": 30,
+        "event_count": 95,
+        "missing_cost_events": 0,
+        "status": "OK",
+        "status_label": "Đủ dữ liệu giá vốn"
+      },
+      {
+        "group": "2026-02",
+        "net_revenue_vnd": 153216500,
+        "net_cost_vnd": 101799850,
+        "gross_profit_vnd": 51416650,
+        "completed_orders": 30,
+        "event_count": 99,
+        "missing_cost_events": 0,
+        "status": "OK",
+        "status_label": "Đủ dữ liệu giá vốn"
+      },
+      {
+        "group": "2026-03",
+        "net_revenue_vnd": 142521500,
+        "net_cost_vnd": 98380350,
+        "gross_profit_vnd": 44141150,
+        "completed_orders": 30,
+        "event_count": 98,
+        "missing_cost_events": 0,
+        "status": "OK",
+        "status_label": "Đủ dữ liệu giá vốn"
+      }
+    ],
+    "total": {
+      "group": null,
+      "net_revenue_vnd": 444721500,
+      "net_cost_vnd": 307231050,
+      "gross_profit_vnd": 137490450,
+      "completed_orders": 90,
+      "event_count": 292,
+      "missing_cost_events": 0,
+      "status": "OK",
+      "status_label": "Đủ dữ liệu giá vốn"
+    },
+    "source_files_unchanged": 69
+  }
+}

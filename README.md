@@ -1,6 +1,6 @@
 # C01 — Xây dựng bảng điều khiển phân tích hoạt động kinh doanh
 
-Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline tiếp nhận và làm sạch CSV, nạp mô hình SQLite và tính doanh thu thuần từ sự kiện bán và trả (US01–US04). Màn hình Streamlit đang ở trạng thái khởi tạo.
+Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline làm sạch CSV và nạp SQLite (US01–US04). Mô đun KPI tính doanh thu thuần, giá vốn ròng, lợi nhuận gộp và số đơn hoàn thành từ SQLite (US05). Màn hình Streamlit đang ở trạng thái khởi tạo.
 
 ## Sinh dữ liệu giả lập
 
@@ -48,7 +48,7 @@ Get-Content -LiteralPath (Join-Path $outputDir 'quality_report.json') -Encoding 
 
 Chỉ dùng đầu ra của lần chạy khi báo cáo ghi `SUCCESS`. Pipeline tạo SQLite trong thư mục tạm, bật khóa ngoại trên kết nối ghi, chạy `PRAGMA foreign_key_check` và so số dòng với dữ liệu đã làm sạch. Nếu sai lược đồ đầu vào hoặc nạp SQLite thất bại, báo cáo ghi `FAILED` và giữ nguyên CSV cùng SQLite của lần hoàn tất trước đó. Nếu lần chạy bị ngắt trong lúc xuất, báo cáo có thể còn `IN_PROGRESS`. Tệp `returns.csv` chỉ có tiêu đề hợp lệ được đọc như bảng rỗng.
 
-Chạy lại TC01–TC08 và các kiểm tra bổ sung bằng `.\.venv\Scripts\python.exe -m pytest -q`. Xem kết quả thực tế trong [kế hoạch kiểm thử](docs/test_plan.md).
+Chạy lại TC01–TC10 và các kiểm tra bổ sung bằng `.\.venv\Scripts\python.exe -m pytest -q`. Xem kết quả thực tế trong [kế hoạch kiểm thử](docs/test_plan.md).
 
 ### Xem chi tiết O01 và tổng doanh thu thuần
 
@@ -79,6 +79,34 @@ with closing(sqlite3.connect(f"{db.as_uri()}?mode=ro", uri=True)) as connection:
 Dùng `grain="day"` để nhóm theo ngày hoặc `grain="month"` để nhóm theo tháng. Truy vấn lọc theo `event_date`, gồm cả ngày đầu và ngày cuối. Điền danh mục, khu vực hoặc mã đơn cụ thể vào tham số, hoặc dùng `None` để bỏ bộ lọc tương ứng. Truy vấn tổng hợp trả các kỳ có sự kiện khớp bộ lọc.
 
 Một dòng bán ghép ngang với hai lượt trả tạo hai bản ghi cùng chứa tiền bán gốc. Cộng cột tiền bán trên kết quả ghép sẽ tính tiền bán hai lần. `SUM(DISTINCT ...)` khử trùng theo số tiền, nên hai dòng bán hợp lệ cùng 50.000 đồng sẽ chỉ được tính một lần. Pipeline dùng `UNION ALL` cho một sự kiện bán trên mỗi `line_id` và một sự kiện trả trên mỗi `return_id`, sau đó cộng số tiền có dấu.
+
+### Gọi hàm KPI
+
+Chạy `.\.venv\Scripts\python.exe -m src.pipeline` để tái tạo SQLite của bộ chính tại `data/processed/c01.sqlite3`. Hàm `calculate_kpis` cũng đọc được SQLite tạo ở Prompt 05. Ví dụ dưới đây dùng bộ A trong thư mục tạm để kiểm tra O01.
+
+```powershell
+$kpiOutput = Join-Path ([IO.Path]::GetTempPath()) ("c01-kpi-" + [guid]::NewGuid())
+.\.venv\Scripts\python.exe -m src.pipeline --input-dir data/fixtures/a_o01_cung_thang --output-dir $kpiOutput
+if ($LASTEXITCODE -ne 0) { throw 'Pipeline O01 thất bại' }
+@'
+from pathlib import Path
+import json
+import sys
+from src.metrics import calculate_kpis
+
+db = Path(sys.argv[1]) / "processed" / "c01.sqlite3"
+rows = calculate_kpis(db, start_date="2026-01-01", end_date="2026-01-31")
+print(json.dumps(rows, ensure_ascii=False, indent=2))
+'@ | .\.venv\Scripts\python.exe -X utf8 - $kpiOutput
+```
+
+- `start_date` và `end_date` lọc theo ngày sự kiện và tính cả hai đầu. Dùng `None` để bỏ qua một mốc. `categories` và `regions` nhận danh sách tên. `None` bỏ qua bộ lọc tương ứng, còn `[]` chọn không giá trị nào.
+- `group_by=None` trả một dòng tổng. Dùng `"month"`, `"category"` hoặc `"region"` để nhận một dòng cho mỗi nhóm. Nhóm tháng dựa vào lịch và có thể gồm tháng trống trong phạm vi. Nhóm danh mục và khu vực chỉ trả các nhóm có sự kiện khớp.
+- `status` là `OK` khi có sự kiện và biết đủ giá vốn, `MISSING_COST` khi có sự kiện thiếu giá vốn, hoặc `EMPTY` khi không có sự kiện. `MISSING_COST` giữ doanh thu và số đơn, trả `None` cho giá vốn ròng và lợi nhuận gộp. `EMPTY` trả 0 cho bốn KPI.
+
+O01 bán hai sản phẩm có giá vốn 60.000 đồng mỗi chiếc, nên giá vốn bán là 120.000 đồng. Trả một chiếc làm giảm giá vốn 60.000 đồng vào ngày trả, còn lại 60.000 đồng giá vốn ròng nếu xem cùng kỳ. Doanh thu 95.000 đồng trừ giá vốn ròng 60.000 đồng cho lợi nhuận gộp 35.000 đồng. Chỉ sự kiện bán đóng góp `order_id` vào số đơn. Lọc kỳ chỉ có lượt trả của O01 cho 0 đơn mới.
+
+Chạy các kiểm tra KPI bằng `.\.venv\Scripts\python.exe -m pytest -q tests/test_metrics.py`. Kết quả đã ghi trong [minh chứng Prompt 07](evidence/prompt07_kpis.json).
 
 ## Tài liệu phân tích và thiết kế
 
