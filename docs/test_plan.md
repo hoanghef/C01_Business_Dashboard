@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử C01
 
-TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 06 lưu minh chứng TC01–TC08, Prompt 07 xác nhận TC09–TC10, và Prompt 08 xác nhận TC11–TC12 qua Streamlit AppTest. TC13–TC16 vẫn ở trạng thái `NOT_RUN`.
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 09 xác nhận TC13–TC14 và chạy hồi quy TC01–TC12. TC15–TC16 vẫn ở trạng thái `NOT_RUN`.
 
 ## Bộ dữ liệu dùng lại
 
@@ -43,8 +43,8 @@ Các thư mục dưới `data/fixtures/` chứa bộ CSV độc lập và `expec
 | TC10 | US05 | Hai dòng cùng O01 | Nạp bộ B riêng. Chọn cả hai danh mục trong tháng 1 rồi đọc số đơn hoàn thành. | Không đếm 2 đơn. Kết quả là 1. | Giá trị KPI, bộ lọc và danh sách `order_id` duy nhất. | `PASS` |
 | TC11 | US06 | Lọc tháng 1 | Nạp `o01_tra_khac_thang`, chọn tháng 1 trên dashboard và chạy SQL độc lập với cùng bộ lọc. | Chỉ số khớp SQL tháng 1. Doanh thu 190.000, giá vốn 120.000, lợi nhuận 70.000 đồng và 1 đơn. | Bộ lọc, thẻ KPI và kết quả SQL được ghi qua AppTest. | `PASS` |
 | TC12 | US06 | Kỳ không có dữ liệu | Nạp `ky_trong`, giữ lịch tháng 3 và chọn tháng 3. | 0 hoặc không có dữ liệu, không lỗi. Giao diện hiển thị 0 kèm thông báo kỳ trống. | Kết quả AppTest của KPI, biểu đồ, bảng sự kiện và thông báo. | `PASS` |
-| TC13 | US07 | Tổng theo danh mục | Nạp bộ B và đối soát doanh thu tháng 1 theo danh mục, sau đó tính tổng trực tiếp trong cùng phạm vi. | Khớp tổng chung. `70.000 + 50.000 = 120.000`. | Bảng theo danh mục, tổng chung và sai lệch bằng 0. | `NOT_RUN` |
-| TC14 | US07 | Sai lệch 1.000 | Dùng doanh thu tháng 1 của bộ A. Giữ kết quả SQL ở 95.000 và chỉ sửa bản sao kết quả ứng dụng dùng để đối soát thành 96.000. Chạy đối soát. | Báo sai lệch, không đánh dấu đạt. Kết quả đối soát hiển thị `+1.000` đồng và **Không khớp**. | Bản ghi hai đầu vào so sánh, dấu sai lệch, trạng thái đối soát và kết quả ca. | `NOT_RUN` |
+| TC13 | US07 | Tổng theo danh mục | Nạp bộ B và đối soát doanh thu tháng 1 theo danh mục, sau đó tính tổng trực tiếp trong cùng phạm vi. | Khớp tổng chung. `70.000 + 50.000 = 120.000`. | Bảng theo danh mục, tổng chung và sai lệch bằng 0. | `PASS` |
+| TC14 | US07 | Sai lệch 1.000 | Dùng doanh thu tháng 1 của bộ A. Giữ kết quả SQL ở 95.000 và chỉ sửa bản sao kết quả ứng dụng dùng để đối soát thành 96.000. Chạy đối soát. | Báo sai lệch, không đánh dấu đạt. Kết quả đối soát hiển thị `+1.000` đồng và **Không khớp**. | Bản ghi hai đầu vào so sánh, dấu sai lệch, trạng thái đối soát và kết quả ca. | `PASS` |
 | TC15 | US08 | Câu hỏi khu vực doanh thu cao | Nạp bộ A và thêm O02 hoàn thành trong tháng 1 ở `Miền Nam`, có một dòng mang về 80.000. Chọn tháng 1, tất cả khu vực và danh mục rồi xếp doanh thu thuần. | Có phép tính và bộ lọc. `Miền Bắc` dẫn đầu với 95.000 so với 80.000 của `Miền Nam`. | Trích báo cáo có số liệu, xếp hạng, công thức và phạm vi lọc. | `NOT_RUN` |
 | TC16 | US08 | Không có dữ liệu chi phí | Nạp bộ A với `cost` trống trên `L01`. Xem dashboard và báo cáo tháng 1. | Không tuyên bố lợi nhuận. Doanh thu và số đơn vẫn có thể công bố, kèm cảnh báo thiếu giá vốn. | Ảnh hoặc trích báo cáo có cảnh báo và ô lợi nhuận trống. | `NOT_RUN` |
 
@@ -121,6 +121,22 @@ Kiểm tra thêm xác nhận bộ lọc kết hợp chỉ giữ `RETURN:R01`, do
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q tests/test_dashboard.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+### Kết quả thực thi Prompt 09
+
+[Bảng theo dõi](../evidence/test_results.csv) và [minh chứng đối soát](../evidence/prompt09_reconciliation.json) lưu số đo thực tế từ SQLite tạm và kết quả AppTest truy vết. `code_sha` của hai ca nhận diện blob `src/reconcile.py`. Tệp JSON ghi các blob mã liên quan và commit nền.
+
+| Ca | Kết quả thực tế | Hàm kiểm tra |
+| --- | --- | --- |
+| TC13 | Hai danh mục khớp ở 70.000 và 50.000 đồng. Tổng khớp ở 120.000 đồng và đếm đúng 1 đơn. | `test_tc13_category_revenue_matches_total_and_order_count_is_distinct` |
+| TC14 | Chỉ đổi bản sao KPI ứng dụng thành 96.000 đồng. SQL còn 95.000 đồng, sai lệch +1.000 đồng, **Không khớp**. Khi so lại bản gốc, hai phía cùng 95.000 đồng và **Khớp**. Tệp SQLite của ca không đổi. | `test_tc14_copied_kpi_detects_plus_1000_and_original_matches` |
+
+Bộ chính có **55 dòng đối soát** ở tổng, theo tháng, theo danh mục và theo khu vực. Không có sai lệch. Đã kiểm tra kỳ trống, hoàn khác tháng, giá vốn bằng 0, thiếu giá vốn ở một hoặc cả hai phía, bộ lọc kết hợp và truy vết mã lượt trả trên dashboard. CLI trả lần lượt `0`, `1` và `2` cho đầu ra khớp, sai lệch và đầu ra không hợp lệ. Toàn bộ **48 ca pytest** đạt, gồm hồi quy TC01–TC12. TC15–TC16 vẫn ở `NOT_RUN`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_reconcile.py
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 

@@ -1,6 +1,6 @@
 # C01 — Xây dựng bảng điều khiển phân tích hoạt động kinh doanh
 
-Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline làm sạch CSV và nạp SQLite (US01–US04). Dashboard Streamlit hiển thị KPI, biểu đồ Plotly và chi tiết bán/trả với bộ lọc tương tác (US05–US06).
+Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline làm sạch CSV và nạp SQLite (US01–US04). Dashboard Streamlit hiển thị KPI, biểu đồ Plotly và chi tiết bán/trả với bộ lọc tương tác (US05–US06), kèm đối soát KPI bằng SQL độc lập (US07).
 
 ## Sinh dữ liệu giả lập
 
@@ -48,7 +48,7 @@ Get-Content -LiteralPath (Join-Path $outputDir 'quality_report.json') -Encoding 
 
 Chỉ dùng đầu ra của lần chạy khi báo cáo ghi `SUCCESS`. Pipeline tạo SQLite trong thư mục tạm, bật khóa ngoại trên kết nối ghi, chạy `PRAGMA foreign_key_check` và so số dòng với dữ liệu đã làm sạch. Nếu sai lược đồ đầu vào hoặc nạp SQLite thất bại, báo cáo ghi `FAILED` và giữ nguyên CSV cùng SQLite của lần hoàn tất trước đó. Nếu lần chạy bị ngắt trong lúc xuất, báo cáo có thể còn `IN_PROGRESS`. Tệp `returns.csv` chỉ có tiêu đề hợp lệ được đọc như bảng rỗng.
 
-Chạy lại TC01–TC12 và các kiểm tra bổ sung bằng `.\.venv\Scripts\python.exe -m pytest -q`. Xem kết quả thực tế trong [kế hoạch kiểm thử](docs/test_plan.md).
+Chạy lại TC01–TC14 và các kiểm tra bổ sung bằng `.\.venv\Scripts\python.exe -m pytest -q`. Xem kết quả thực tế trong [kế hoạch kiểm thử](docs/test_plan.md).
 
 ### Xem chi tiết O01 và tổng doanh thu thuần
 
@@ -136,6 +136,31 @@ Trong **Bộ lọc**, chọn `01/01/2026` đến `31/01/2026`, danh mục **Đi�
 Giao diện gửi cùng ngày và danh sách lựa chọn tới `calculate_kpis` để tính tổng và từng nhóm, rồi dùng cùng điều kiện SQL cho bảng sự kiện. Cả hai đầu ngày đều được tính. Khi bỏ hết danh mục hoặc khu vực, app gửi `[]` và không có sự kiện khớp. Hoàn trả lọc theo ngày trả, với danh mục và khu vực của giao dịch gốc. Số đơn của bảng tổng đếm lại trên toàn bộ tập bán đã lọc. Bảng **Xem chỉ số theo nhóm** giữ số liệu của các nhóm có đủ giá vốn ngay cả khi tổng đang thiếu giá vốn.
 
 Chạy `.\.venv\Scripts\python.exe -m pytest -q tests/test_dashboard.py` để kiểm tra bộ lọc và giá trị hiển thị bằng Streamlit AppTest. [Minh chứng dashboard](evidence/prompt08_dashboard.json) có các giá trị thực tế và bộ lọc của TC11–TC12.
+
+## Đối soát KPI
+
+Mở phần **Đối soát** trên dashboard để xem số dòng khớp, không khớp và thiếu giá vốn theo từng phạm vi trong bộ lọc hiện tại. Bảng chi tiết ghi kết quả ứng dụng, kết quả SQL và sai lệch **ứng dụng − SQL**. Với sai lệch, chọn **Chỉ xem dòng không khớp**, sau đó chọn phạm vi và nhập mã đơn, mã dòng hoặc mã lượt trả để xem dòng nguồn của hai phía. Khi cả hai phía thiếu giá vốn, ô giá vốn ròng và lợi nhuận để trống với trạng thái **Thiếu dữ liệu giá vốn**. Một dòng riêng so sánh trạng thái và số sự kiện thiếu giá vốn.
+
+Chạy đối soát từ PowerShell sau khi pipeline hoàn tất:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.pipeline
+.\.venv\Scripts\python.exe -m src.reconcile
+```
+
+Lệnh mặc định so sánh tổng, tháng, danh mục và khu vực. Dùng `--group-by total`, `month`, `category` hoặc `region` để chọn một mức. `--start-date` và `--end-date` nhận ngày `YYYY-MM-DD` và tính cả hai đầu. Lặp `--category` hoặc `--region` để chọn nhiều giá trị. Lệnh in bảng tab, trả `0` khi không có sai lệch, `1` khi có sai lệch và `2` khi đầu ra pipeline thiếu hoặc không hợp lệ.
+
+Tái lập TC13 trên bộ B trong thư mục tạm:
+
+```powershell
+$out = Join-Path ([IO.Path]::GetTempPath()) ("c01-reconcile-" + [guid]::NewGuid())
+.\.venv\Scripts\python.exe -m src.pipeline --input-dir data/fixtures/b_o01_hai_dong --output-dir $out
+if ($LASTEXITCODE -ne 0) { throw 'Pipeline bộ B thất bại' }
+.\.venv\Scripts\python.exe -m src.reconcile --output-dir $out --start-date 2026-01-01 --end-date 2026-01-31 --category 'Điện gia dụng' --category 'Đồ bếp'
+.\.venv\Scripts\python.exe -m pytest -q tests/test_reconcile.py
+```
+
+Cộng lại `fact_events` chỉ kiểm tra phép tổng hợp trên các sự kiện đã tạo. Nếu pipeline tạo sai ngày hoặc ghi trùng một dòng bán, hai phép tính dựa trên cùng `fact_events` có thể cùng cho kết quả sai. [SQL đối soát](sql/reconcile.sql) tính lại tiền bán từ `orders`, `lines`, `products` và tiền hoàn từ `returns` cùng dòng gốc. Nó đếm đơn duy nhất trong nhánh bán trên từng phạm vi, kể cả tổng. [Minh chứng đối soát](evidence/prompt09_reconciliation.json) ghi kết quả bộ chính, TC13 và phép thử sai lệch TC14 trên bản sao KPI trong bộ nhớ.
 
 ## Tài liệu phân tích và thiết kế
 

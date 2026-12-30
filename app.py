@@ -1,17 +1,16 @@
 """Bảng điều khiển Streamlit cho dữ liệu bán lẻ giả lập C01."""
 
-import json
-import os
 import sqlite3
+from collections import Counter
 from datetime import date
-from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.database import DATABASE_NAME, open_readonly
+from src.database import OutputUnavailable, default_output_dir, open_readonly, published_output
 from src.metrics import calculate_kpis, list_events
+from src.reconcile import MATCH, MISMATCH, MISSING_COST, reconcile_kpis, report_row, scope_label, sql_kpis
 
 
 PROJECT_TITLE = "C01 — Bảng điều khiển phân tích hoạt động kinh doanh"
@@ -27,44 +26,6 @@ KPI_COLUMNS = {
 REVENUE_COLOR = "#1b68a0"
 PROFIT_COLOR = "#087e72"
 NEGATIVE_COLOR = "#bd492d"
-
-
-class OutputUnavailable(Exception):
-    """Đầu ra chưa sẵn sàng để đọc."""
-
-
-def file_version(path):
-    info = path.stat()
-    return info.st_ino, info.st_mtime_ns, info.st_size
-
-
-def published_output(output_dir):
-    if (output_dir / ".c01-validation.lock").exists():
-        raise OutputUnavailable("Pipeline đang chạy. Bấm Làm mới sau khi pipeline hoàn tất.")
-    report = output_dir / "quality_report.json"
-    db_path = output_dir / "processed" / DATABASE_NAME
-    try:
-        report_version = file_version(report)
-        quality = json.loads(report.read_text(encoding="utf-8"))
-    except FileNotFoundError as error:
-        raise OutputUnavailable("Chưa có báo cáo chất lượng. Hãy chạy pipeline trước.") from error
-    except (OSError, UnicodeError, ValueError) as error:
-        raise OutputUnavailable("Không đọc được quality_report.json. Hãy chạy lại pipeline.") from error
-    if not isinstance(quality, dict):
-        raise OutputUnavailable("Báo cáo chất lượng không hợp lệ. Hãy chạy lại pipeline.")
-    if quality.get("status") == "IN_PROGRESS":
-        raise OutputUnavailable("Pipeline đang xử lý. Bấm Làm mới sau khi pipeline hoàn tất.")
-    if quality.get("status") == "FAILED":
-        errors = [f"{entry['source_file']} · {issue['code']} " + ", ".join(issue.get("columns", []))
-                  for entry in quality.get("files", {}).values() for issue in entry.get("errors", [])]
-        reason = " | ".join(errors) or "Xem lý do trong quality_report.json."
-        raise OutputUnavailable(f"Lần chạy pipeline gần nhất thất bại (FAILED). {reason}")
-    if quality.get("status") != "SUCCESS":
-        raise OutputUnavailable("Đầu ra chưa được xác nhận thành công. Hãy chạy lại pipeline.")
-    try:
-        return db_path, (report_version, file_version(db_path))
-    except FileNotFoundError as error:
-        raise OutputUnavailable("Chưa có SQLite. Hãy chạy pipeline để tạo processed/c01.sqlite3.") from error
 
 
 def reset_filters(first, last, categories, regions):
@@ -139,7 +100,62 @@ def revenue_bars(rows):
     return chart
 
 
-def show_dashboard(total, groups, events):
+def trace_rows(events, sources, group_by, group, key):
+    rows = []
+    for side, records in (("Ứng dụng", events), ("SQL", sources)):
+        for row in records:
+            if group_by == "month" and row["event_date"][:7] != group:
+                continue
+            if group_by in ("category", "region") and row[group_by] != group:
+                continue
+            values = [row[field] for field in ("order_id", "line_id", "return_id")]
+            if key and key not in values:
+                continue
+            rows.append({"Nguồn": side, "Ngày sự kiện": row["event_date"],
+                         "Mã đơn": row["order_id"], "Mã dòng": row["line_id"],
+                         "Mã lượt trả": row["return_id"], "Danh mục": row["category"],
+                         "Khu vực": row["region"], "Doanh thu (VND)": row["revenue_vnd"]})
+    return rows
+
+
+def show_reconciliation(rows, events, sql_sources):
+    totals = {}
+    for row in rows:
+        label = scope_label(row["group_by"], row["group"])
+        totals.setdefault(label, Counter())[row["status"]] += 1
+    with st.expander("Đối soát"):
+        st.dataframe(pd.DataFrame([
+            {"Phạm vi": scope, MATCH: count[MATCH], MISMATCH: count[MISMATCH], MISSING_COST: count[MISSING_COST]}
+            for scope, count in totals.items()
+        ]), hide_index=True, width="stretch")
+        only_mismatches = st.checkbox("Chỉ xem dòng không khớp", key="reconcile_only_mismatches")
+        visible = []
+        for row in rows:
+            if only_mismatches and row["status"] != MISMATCH:
+                continue
+            displayed = report_row(row)
+            for label in ("Ứng dụng", "SQL", "Sai lệch (Ứng dụng − SQL)"):
+                value = displayed[label]
+                displayed[label] = "" if value is None else number(value) if isinstance(value, int) else value
+            if row["difference"] is not None and row["difference"] > 0:
+                displayed["Sai lệch (Ứng dụng − SQL)"] = "+" + displayed["Sai lệch (Ứng dụng − SQL)"]
+            visible.append(displayed)
+        if visible:
+            st.dataframe(pd.DataFrame(visible), hide_index=True, width="stretch")
+        else:
+            st.info("Không có dòng đối soát không khớp.")
+        if sql_sources:
+            st.error("Có sai lệch giữa ứng dụng và SQL độc lập.")
+            scope = st.selectbox("Phạm vi truy vết", list(sql_sources), format_func=lambda pair: scope_label(*pair))
+            key = st.text_input("Mã đơn, mã dòng hoặc mã lượt trả", key="reconcile_trace_key").strip()
+            trace = trace_rows(events, sql_sources[scope], *scope, key)
+            if trace:
+                st.dataframe(pd.DataFrame(trace), hide_index=True, width="stretch")
+            else:
+                st.info("Không có dòng nguồn phù hợp trong phạm vi truy vết.")
+
+
+def show_dashboard(total, groups, events, reconciliation, sql_sources):
     show_cards(total)
     st.subheader("Xu hướng theo tháng")
     st.plotly_chart(monthly_chart(groups["month"]), key="monthly_chart", width="stretch")
@@ -159,6 +175,8 @@ def show_dashboard(total, groups, events):
             tab.dataframe(pd.DataFrame(records, columns=[label, *KPI_COLUMNS.values(), "Trạng thái"]),
                           hide_index=True, width="stretch")
 
+    show_reconciliation(reconciliation, events, sql_sources)
+
     st.subheader("Chi tiết bán và trả hàng")
     frame = pd.DataFrame(events, columns=list(EVENT_COLUMNS)).rename(columns=EVENT_COLUMNS)
     frame["Loại"] = frame["Loại"].map({"SALE": "Bán", "RETURN": "Trả"})
@@ -171,7 +189,7 @@ def main():
     st.title(PROJECT_TITLE)
     st.caption("Dữ liệu bán lẻ giả lập. Các chỉ số tiền tệ tính bằng VND.")
     st.sidebar.button("Làm mới dữ liệu", width="stretch")
-    output_dir = Path(os.environ.get("C01_OUTPUT_DIR") or (Path(__file__).resolve().parent / "data")).resolve()
+    output_dir = default_output_dir()
     try:
         db_path, version = published_output(output_dir)
         with open_readonly(db_path) as connection:
@@ -185,6 +203,14 @@ def main():
             groups = {group: calculate_kpis(connection, group_by=group, **filters)
                       for group in ("month", "category", "region")}
             events = list_events(connection, **filters)
+            reconciliation = reconcile_kpis(connection, application={None: [total], **groups}, **filters)
+            mismatches = {(row["group_by"], row["group"]) for row in reconciliation if row["status"] == MISMATCH}
+            sql_sources = dict.fromkeys(sorted(mismatches, key=lambda pair: (pair[0] or "", pair[1] or "")), ())
+            for group_by in dict.fromkeys(group_by for group_by, _ in sql_sources):
+                for row in sql_kpis(connection, group_by=group_by, include_sources=True, **filters):
+                    scope = group_by, row["group"]
+                    if scope in sql_sources:
+                        sql_sources[scope] = row["sources"]
         if version != published_output(output_dir)[1]:
             raise OutputUnavailable("Kết quả pipeline vừa thay đổi. Bấm Làm mới để đọc lần chạy mới nhất.")
     except OutputUnavailable as error:
@@ -194,7 +220,7 @@ def main():
     except (OSError, sqlite3.Error):
         st.warning("Không đọc được SQLite. Hãy kiểm tra đầu ra pipeline rồi bấm Làm mới dữ liệu.")
         return
-    show_dashboard(total, groups, events)
+    show_dashboard(total, groups, events, reconciliation, sql_sources)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1105 @@
+{
+  "started_at": "2026-12-30T12:36:28+07:00",
+  "finished_at": "2026-12-30T12:36:39+07:00",
+  "base_commit": "772e9f7012b10f10cef215d37f9cda8b649520fb",
+  "tested_git_blobs": {
+    "app.py": "6e3f3f915413cf8e72b98998b6b5ad02d01bbc57",
+    "src/database.py": "642f13a6c5ebb47081df10763d95d43f3ab8a4b5",
+    "src/reconcile.py": "df5766baae1248fcc2bba799a4ed6cc82de132df",
+    "sql/reconcile.sql": "e5af0d89d1457bfcca79251d308ef14fc86a9f3a",
+    "tests/test_reconcile.py": "b2ff0c3cb535ee0e64c4e3f9b5a91050139d7309"
+  },
+  "pytest": {
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest -q",
+    "tests": 48,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tc01_tc12_passed": [
+      "test_tc01_complete_schema",
+      "test_tc02_missing_order_id",
+      "test_tc03_duplicate_line_id",
+      "test_tc04_unknown_product",
+      "test_tc05_two_lines_one_order",
+      "test_tc06_one_sale_two_returns",
+      "test_tc07_net_revenue_after_same_month_return",
+      "test_tc08_cancelled_order_has_no_revenue_event",
+      "test_tc09_o01_profit_after_return_in_same_month",
+      "test_tc10_count_once_across_two_categories",
+      "test_tc11_january_ui_matches_independent_sql",
+      "test_tc12_empty_march_shows_zero_and_empty_detail"
+    ],
+    "cli_exit_code_checks": [
+      "test_cli_published_output_and_exit_codes[failed-2]",
+      "test_cli_published_output_and_exit_codes[mismatch-1]",
+      "test_cli_published_output_and_exit_codes[missing-2]",
+      "test_cli_published_output_and_exit_codes[ok-0]"
+    ]
+  },
+  "unchanged_input_files": 69,
+  "main": {
+    "dataset_version": "c01-synthetic-v1",
+    "seed": 42,
+    "command": ".\\.venv\\Scripts\\python.exe -m src.reconcile --output-dir $out",
+    "exit_code": 0,
+    "summary": "55 dòng đối soát, 0 không khớp.",
+    "totals": {
+      "net_revenue_vnd": 444721500,
+      "net_cost_vnd": 307231050,
+      "gross_profit_vnd": 137490450,
+      "completed_orders": 90
+    },
+    "rows": [
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "444721500",
+        "SQL": "444721500",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "307231050",
+        "SQL": "307231050",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "137490450",
+        "SQL": "137490450",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "90",
+        "SQL": "90",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tổng",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-01",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "148983500",
+        "SQL": "148983500",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-01",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "107050850",
+        "SQL": "107050850",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-01",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "41932650",
+        "SQL": "41932650",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-01",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "30",
+        "SQL": "30",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-01",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-02",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "153216500",
+        "SQL": "153216500",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-02",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "101799850",
+        "SQL": "101799850",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-02",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "51416650",
+        "SQL": "51416650",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-02",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "30",
+        "SQL": "30",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-02",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-03",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "142521500",
+        "SQL": "142521500",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-03",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "98380350",
+        "SQL": "98380350",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-03",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "44141150",
+        "SQL": "44141150",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-03",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "30",
+        "SQL": "30",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Tháng · 2026-03",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Văn phòng phẩm",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "88444000",
+        "SQL": "88444000",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Văn phòng phẩm",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "60606700",
+        "SQL": "60606700",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Văn phòng phẩm",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "27837300",
+        "SQL": "27837300",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Văn phòng phẩm",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "44",
+        "SQL": "44",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Văn phòng phẩm",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Điện gia dụng",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "127131500",
+        "SQL": "127131500",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Điện gia dụng",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "87850550",
+        "SQL": "87850550",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Điện gia dụng",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "39280950",
+        "SQL": "39280950",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Điện gia dụng",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "62",
+        "SQL": "62",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Điện gia dụng",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ bếp",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "148462000",
+        "SQL": "148462000",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ bếp",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "103191150",
+        "SQL": "103191150",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ bếp",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "45270850",
+        "SQL": "45270850",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ bếp",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "67",
+        "SQL": "67",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ bếp",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ gia dụng",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "80684000",
+        "SQL": "80684000",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ gia dụng",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "55582650",
+        "SQL": "55582650",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ gia dụng",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "25101350",
+        "SQL": "25101350",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ gia dụng",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "45",
+        "SQL": "45",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Danh mục · Đồ gia dụng",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Bắc",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "143315500",
+        "SQL": "143315500",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Bắc",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "98920150",
+        "SQL": "98920150",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Bắc",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "44395350",
+        "SQL": "44395350",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Bắc",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "30",
+        "SQL": "30",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Bắc",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Nam",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "144841000",
+        "SQL": "144841000",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Nam",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "102575050",
+        "SQL": "102575050",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Nam",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "42265950",
+        "SQL": "42265950",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Nam",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "30",
+        "SQL": "30",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Nam",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Trung",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "156565000",
+        "SQL": "156565000",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Trung",
+        "KPI": "Giá vốn ròng (VND)",
+        "Ứng dụng": "105735850",
+        "SQL": "105735850",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Trung",
+        "KPI": "Lợi nhuận gộp (VND)",
+        "Ứng dụng": "50829150",
+        "SQL": "50829150",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Trung",
+        "KPI": "Số đơn hoàn thành",
+        "Ứng dụng": "30",
+        "SQL": "30",
+        "Sai lệch (Ứng dụng − SQL)": "0",
+        "Trạng thái": "Khớp"
+      },
+      {
+        "Phạm vi": "Khu vực · Miền Trung",
+        "KPI": "Trạng thái giá vốn",
+        "Ứng dụng": "Đủ dữ liệu giá vốn",
+        "SQL": "Đủ dữ liệu giá vốn",
+        "Sai lệch (Ứng dụng − SQL)": "",
+        "Trạng thái": "Khớp"
+      }
+    ]
+  },
+  "cases": {
+    "TC13": {
+      "pytest_node": "tests/test_reconcile.py::test_tc13_category_revenue_matches_total_and_order_count_is_distinct",
+      "status": "PASS",
+      "fixture": "b_o01_hai_dong",
+      "category_revenue": [
+        {
+          "group_by": "category",
+          "group": "Điện gia dụng",
+          "kpi": "net_revenue_vnd",
+          "application": 70000,
+          "sql": 70000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "category",
+          "group": "Đồ bếp",
+          "kpi": "net_revenue_vnd",
+          "application": 50000,
+          "sql": 50000,
+          "difference": 0,
+          "status": "Khớp"
+        }
+      ],
+      "total": {
+        "group_by": null,
+        "group": null,
+        "kpi": "net_revenue_vnd",
+        "application": 120000,
+        "sql": 120000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      "total_orders": {
+        "group_by": null,
+        "group": null,
+        "kpi": "completed_orders",
+        "application": 1,
+        "sql": 1,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      "fixture_version": "sha256:d494f4900f3dafccc913e8edbc19e9ce112be00898913a95589301f57823b18a"
+    },
+    "TC14": {
+      "pytest_node": "tests/test_reconcile.py::test_tc14_copied_kpi_detects_plus_1000_and_original_matches",
+      "status": "PASS",
+      "fixture": "a_o01_cung_thang",
+      "altered": {
+        "group_by": null,
+        "group": null,
+        "kpi": "net_revenue_vnd",
+        "application": 96000,
+        "sql": 95000,
+        "difference": 1000,
+        "status": "Không khớp"
+      },
+      "rerun": {
+        "group_by": null,
+        "group": null,
+        "kpi": "net_revenue_vnd",
+        "application": 95000,
+        "sql": 95000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      "sqlite_unchanged": true,
+      "fixture_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c"
+    }
+  },
+  "supplemental": {
+    "test_empty_and_missing_cost_states_are_compared_separately": {
+      "pytest_node": "tests/test_reconcile.py::test_empty_and_missing_cost_states_are_compared_separately",
+      "status": "PASS",
+      "missing_both": [
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_revenue_vnd",
+          "application": 95000,
+          "sql": 95000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_cost_vnd",
+          "application": null,
+          "sql": null,
+          "difference": null,
+          "status": "Thiếu dữ liệu giá vốn"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "gross_profit_vnd",
+          "application": null,
+          "sql": null,
+          "difference": null,
+          "status": "Thiếu dữ liệu giá vốn"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "completed_orders",
+          "application": 1,
+          "sql": 1,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "cost_status",
+          "application": "Thiếu dữ liệu giá vốn (2 sự kiện)",
+          "sql": "Thiếu dữ liệu giá vốn (2 sự kiện)",
+          "difference": null,
+          "status": "Khớp"
+        }
+      ],
+      "missing_one_side": [
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_revenue_vnd",
+          "application": 95000,
+          "sql": 95000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_cost_vnd",
+          "application": 0,
+          "sql": null,
+          "difference": null,
+          "status": "Không khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "gross_profit_vnd",
+          "application": 95000,
+          "sql": null,
+          "difference": null,
+          "status": "Không khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "completed_orders",
+          "application": 1,
+          "sql": 1,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "cost_status",
+          "application": "Đủ dữ liệu giá vốn",
+          "sql": "Thiếu dữ liệu giá vốn (2 sự kiện)",
+          "difference": null,
+          "status": "Không khớp"
+        }
+      ],
+      "empty": [
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_revenue_vnd",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_cost_vnd",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "gross_profit_vnd",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "completed_orders",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "cost_status",
+          "application": "Kỳ trống",
+          "sql": "Kỳ trống",
+          "difference": null,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-03",
+          "kpi": "net_revenue_vnd",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-03",
+          "kpi": "net_cost_vnd",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-03",
+          "kpi": "gross_profit_vnd",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-03",
+          "kpi": "completed_orders",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-03",
+          "kpi": "cost_status",
+          "application": "Kỳ trống",
+          "sql": "Kỳ trống",
+          "difference": null,
+          "status": "Khớp"
+        }
+      ]
+    },
+    "test_combined_filters_and_cross_month_refund": {
+      "pytest_node": "tests/test_reconcile.py::test_combined_filters_and_cross_month_refund",
+      "status": "PASS",
+      "filters": {
+        "start_date": "2026-02-05",
+        "end_date": "2026-02-05",
+        "categories": [
+          "Điện gia dụng"
+        ],
+        "regions": [
+          "Miền Bắc"
+        ]
+      },
+      "reconciliation": [
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_revenue_vnd",
+          "application": -95000,
+          "sql": -95000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "net_cost_vnd",
+          "application": -60000,
+          "sql": -60000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "gross_profit_vnd",
+          "application": -35000,
+          "sql": -35000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "completed_orders",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": null,
+          "group": null,
+          "kpi": "cost_status",
+          "application": "Đủ dữ liệu giá vốn",
+          "sql": "Đủ dữ liệu giá vốn",
+          "difference": null,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-02",
+          "kpi": "net_revenue_vnd",
+          "application": -95000,
+          "sql": -95000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-02",
+          "kpi": "net_cost_vnd",
+          "application": -60000,
+          "sql": -60000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-02",
+          "kpi": "gross_profit_vnd",
+          "application": -35000,
+          "sql": -35000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-02",
+          "kpi": "completed_orders",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "month",
+          "group": "2026-02",
+          "kpi": "cost_status",
+          "application": "Đủ dữ liệu giá vốn",
+          "sql": "Đủ dữ liệu giá vốn",
+          "difference": null,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "category",
+          "group": "Điện gia dụng",
+          "kpi": "net_revenue_vnd",
+          "application": -95000,
+          "sql": -95000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "category",
+          "group": "Điện gia dụng",
+          "kpi": "net_cost_vnd",
+          "application": -60000,
+          "sql": -60000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "category",
+          "group": "Điện gia dụng",
+          "kpi": "gross_profit_vnd",
+          "application": -35000,
+          "sql": -35000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "category",
+          "group": "Điện gia dụng",
+          "kpi": "completed_orders",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "category",
+          "group": "Điện gia dụng",
+          "kpi": "cost_status",
+          "application": "Đủ dữ liệu giá vốn",
+          "sql": "Đủ dữ liệu giá vốn",
+          "difference": null,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "region",
+          "group": "Miền Bắc",
+          "kpi": "net_revenue_vnd",
+          "application": -95000,
+          "sql": -95000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "region",
+          "group": "Miền Bắc",
+          "kpi": "net_cost_vnd",
+          "application": -60000,
+          "sql": -60000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "region",
+          "group": "Miền Bắc",
+          "kpi": "gross_profit_vnd",
+          "application": -35000,
+          "sql": -35000,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "region",
+          "group": "Miền Bắc",
+          "kpi": "completed_orders",
+          "application": 0,
+          "sql": 0,
+          "difference": 0,
+          "status": "Khớp"
+        },
+        {
+          "group_by": "region",
+          "group": "Miền Bắc",
+          "kpi": "cost_status",
+          "application": "Đủ dữ liệu giá vốn",
+          "sql": "Đủ dữ liệu giá vốn",
+          "difference": null,
+          "status": "Khớp"
+        }
+      ],
+      "source_row": {
+        "event_date": "2026-02-05",
+        "order_id": "O01",
+        "line_id": "L01",
+        "return_id": "R01",
+        "category": "Điện gia dụng",
+        "region": "Miền Bắc",
+        "revenue_vnd": -95000,
+        "cost_vnd": -60000
+      }
+    },
+    "test_dashboard_shows_discrepancy_and_traces_ids": {
+      "pytest_node": "tests/test_reconcile.py::test_dashboard_shows_discrepancy_and_traces_ids",
+      "status": "PASS",
+      "displayed_difference": {
+        "Phạm vi": "Tổng",
+        "KPI": "Doanh thu thuần (VND)",
+        "Ứng dụng": "96.000",
+        "SQL": "95.000",
+        "Sai lệch (Ứng dụng − SQL)": "+1.000",
+        "Trạng thái": "Không khớp"
+      },
+      "trace": [
+        {
+          "Nguồn": "Ứng dụng",
+          "Ngày sự kiện": "2026-01-20",
+          "Mã đơn": "O01",
+          "Mã dòng": "L01",
+          "Mã lượt trả": "R01",
+          "Danh mục": "Điện gia dụng",
+          "Khu vực": "Miền Bắc",
+          "Doanh thu (VND)": -95000
+        },
+        {
+          "Nguồn": "SQL",
+          "Ngày sự kiện": "2026-01-20",
+          "Mã đơn": "O01",
+          "Mã dòng": "L01",
+          "Mã lượt trả": "R01",
+          "Danh mục": "Điện gia dụng",
+          "Khu vực": "Miền Bắc",
+          "Doanh thu (VND)": -95000
+        }
+      ]
+    }
+  },
+  "cross_month": {
+    "fixture": "o01_tra_khac_thang",
+    "rows": [
+      {
+        "group_by": "month",
+        "group": "2026-01",
+        "kpi": "net_revenue_vnd",
+        "application": 190000,
+        "sql": 190000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-01",
+        "kpi": "net_cost_vnd",
+        "application": 120000,
+        "sql": 120000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-01",
+        "kpi": "gross_profit_vnd",
+        "application": 70000,
+        "sql": 70000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-01",
+        "kpi": "completed_orders",
+        "application": 1,
+        "sql": 1,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-01",
+        "kpi": "cost_status",
+        "application": "Đủ dữ liệu giá vốn",
+        "sql": "Đủ dữ liệu giá vốn",
+        "difference": null,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-02",
+        "kpi": "net_revenue_vnd",
+        "application": -95000,
+        "sql": -95000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-02",
+        "kpi": "net_cost_vnd",
+        "application": -60000,
+        "sql": -60000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-02",
+        "kpi": "gross_profit_vnd",
+        "application": -35000,
+        "sql": -35000,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-02",
+        "kpi": "completed_orders",
+        "application": 0,
+        "sql": 0,
+        "difference": 0,
+        "status": "Khớp"
+      },
+      {
+        "group_by": "month",
+        "group": "2026-02",
+        "kpi": "cost_status",
+        "application": "Đủ dữ liệu giá vốn",
+        "sql": "Đủ dữ liệu giá vốn",
+        "difference": null,
+        "status": "Khớp"
+      }
+    ],
+    "february_clean_source": [
+      {
+        "event_date": "2026-02-05",
+        "order_id": "O01",
+        "line_id": "L01",
+        "return_id": "R01",
+        "category": "Điện gia dụng",
+        "region": "Miền Bắc",
+        "revenue_vnd": -95000,
+        "cost_vnd": -60000
+      }
+    ]
+  }
+}
