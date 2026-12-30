@@ -1,0 +1,260 @@
+{
+  "started_at": "2026-12-30T12:47:59+07:00",
+  "finished_at": "2026-12-30T12:48:13+07:00",
+  "base_commit": "94b5f6e1546ff82037d3245418a8eab046dbc24e",
+  "tested_git_blobs": {
+    "app.py": "7191d0a7fcb085f68685d46bb08aed22cf280494",
+    "src/analysis.py": "f4cedd3fa96ca070ce49c8c743af52859dcaa627",
+    "tests/test_analysis.py": "3c0d2234ae52ee6e458331f6c1e49d8d52916b52",
+    "docs/analysis.md": "e26f30b5e02ccdebd26b334fcb2f7f3599afe770"
+  },
+  "pytest": {
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest -q",
+    "tests": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tc01_tc14_passed": [
+      "test_tc01_complete_schema",
+      "test_tc02_missing_order_id",
+      "test_tc03_duplicate_line_id",
+      "test_tc04_unknown_product",
+      "test_tc05_two_lines_one_order",
+      "test_tc06_one_sale_two_returns",
+      "test_tc07_net_revenue_after_same_month_return",
+      "test_tc08_cancelled_order_has_no_revenue_event",
+      "test_tc09_o01_profit_after_return_in_same_month",
+      "test_tc10_count_once_across_two_categories",
+      "test_tc11_january_ui_matches_independent_sql",
+      "test_tc12_empty_march_shows_zero_and_empty_detail",
+      "test_tc13_category_revenue_matches_total_and_order_count_is_distinct",
+      "test_tc14_copied_kpi_detects_plus_1000_and_original_matches"
+    ]
+  },
+  "unchanged_input_files": 69,
+  "cases": {
+    "TC15": {
+      "pytest_node": "tests/test_analysis.py::test_tc15_region_ranking_and_conclusion_agree_in_ui_and_report",
+      "status": "PASS",
+      "fixture": "Bộ A thêm đơn O02 tại Miền Nam, một dòng 80.000 VND",
+      "filters": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31",
+        "categories": [
+          "Điện gia dụng"
+        ],
+        "regions": [
+          "Miền Bắc",
+          "Miền Nam"
+        ]
+      },
+      "ranking_ui_and_report": "Khu vực nào có doanh thu thuần cao nhất?\n\nDoanh thu thuần = tổng tiền bán sau chiết khấu − tổng tiền hoàn, nhóm theo khu vực của đơn gốc và lọc theo ngày sự kiện.\n\n| Khu vực | Doanh thu thuần (VND) |\n| --- | --- |\n| Miền Bắc | 95.000 |\n| Miền Nam | 80.000 |\n\nMiền Bắc dẫn đầu với **95.000 đồng**, cao hơn Miền Nam (80.000 đồng).\n\n**Giới hạn.** Thứ hạng phản ánh dữ liệu giả lập trong phạm vi lọc, chưa tính quy mô thị trường hoặc dân số từng khu vực.",
+      "ranking": [
+        {
+          "region": "Miền Bắc",
+          "net_revenue_vnd": 95000
+        },
+        {
+          "region": "Miền Nam",
+          "net_revenue_vnd": 80000
+        }
+      ],
+      "fixture_version": "sha256:83bbb8bac10876f451db1c90f8895598166e907f225920f0e9cb1d07b0f70ff6"
+    },
+    "TC16": {
+      "pytest_node": "tests/test_analysis.py::test_tc16_missing_cost_is_disclosed_in_ui_and_business_report",
+      "status": "PASS",
+      "fixture": "thieu_cost",
+      "ui_metrics": {
+        "Doanh thu thuần (VND)": "95.000",
+        "Lợi nhuận gộp (VND)": "—",
+        "Số đơn hoàn thành": "1",
+        "Giá vốn ròng (VND)": "—"
+      },
+      "ui_warnings": [
+        "Thiếu dữ liệu giá vốn: 2 sự kiện trong phạm vi lọc."
+      ],
+      "report": "# Phân tích hoạt động kinh doanh C01\n\n**Bộ dữ liệu.** Dữ liệu bán lẻ giả lập.\n\n**Phạm vi áp dụng cho các câu hỏi.** Từ 2026-01-01 đến 2026-01-31, tính cả hai đầu ngày. Danh mục Điện gia dụng. Khu vực Miền Bắc.\n\n| Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) | Số đơn hoàn thành |\n| --- | --- | --- | --- |\n| 95.000 | — | — | 1 |\n\n**Thiếu dữ liệu giá vốn**. Chưa đủ dữ liệu để công bố giá vốn ròng và lợi nhuận gộp của phạm vi lọc.\n\n## 1. Doanh thu thuần cao nhất ở tháng nào và biến động ra sao?\n\nCộng tiền bán sau chiết khấu và tiền hoàn có dấu theo tháng của ngày sự kiện. Mức thay đổi là doanh thu tháng đang xem trừ tháng liền trước.\n\n| Tháng | Doanh thu thuần (VND) | Thay đổi (VND) |\n| --- | --- | --- |\n| 2026-01 | 95.000 | — |\n\nTháng dẫn đầu là 2026-01, đạt **95.000 đồng**.\n\n**Giới hạn.** Tháng có dữ liệu được xét dẫn đầu. Tháng trống có giá trị 0 trong bảng. Khi lọc lẻ ngày, tháng đầu hoặc cuối có thể chỉ gồm một phần tháng.\n\n## 2. Danh mục nào dẫn đầu doanh thu và lợi nhuận gộp?\n\nTổng hợp theo danh mục của dòng bán gốc. Lợi nhuận gộp bằng doanh thu thuần trừ giá vốn ròng trong cùng danh mục.\n\n| Danh mục | Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) |\n| --- | --- | --- | --- |\n| Điện gia dụng | 95.000 | — | — |\n\nĐiện gia dụng dẫn đầu doanh thu thuần với **95.000 đồng**. **Thiếu dữ liệu giá vốn**. Chưa đủ dữ liệu để kết luận danh mục dẫn đầu về lợi nhuận.\n\n**Giới hạn.** Đây là số tuyệt đối của bộ giả lập. Một nhóm có thể giữ lợi nhuận đã biết dù phạm vi rộng hơn thiếu giá vốn.\n\n## 3. Khu vực nào có doanh thu thuần cao nhất?\n\nDoanh thu thuần = tổng tiền bán sau chiết khấu − tổng tiền hoàn, nhóm theo khu vực của đơn gốc và lọc theo ngày sự kiện.\n\n| Khu vực | Doanh thu thuần (VND) |\n| --- | --- |\n| Miền Bắc | 95.000 |\n\nMiền Bắc dẫn đầu với **95.000 đồng**.\n\n**Giới hạn.** Thứ hạng phản ánh dữ liệu giả lập trong phạm vi lọc, chưa tính quy mô thị trường hoặc dân số từng khu vực.\n\n## 4. Hoàn trả làm giảm doanh thu từng tháng bao nhiêu?\n\nCộng SALE sau chiết khấu và lấy độ lớn của tổng RETURN trong từng tháng. Doanh thu thuần bằng tiền bán trừ khoản hoàn.\n\n| Tháng | Tiền bán (VND) | Khoản hoàn (VND) | Doanh thu thuần (VND) |\n| --- | --- | --- | --- |\n| 2026-01 | 190.000 | 95.000 | 95.000 |\n\nDo hoàn trả, doanh thu tháng 2026-01 giảm 95.000 đồng.\n\n**Giới hạn.** Hoàn trả được ghi vào ngày trả. Tháng bán của đơn gốc có thể nằm ngoài kỳ lọc hiện tại.\n\n## 5. Thứ hạng doanh thu và lợi nhuận theo tháng có giống nhau?\n\nXếp riêng theo doanh thu thuần và lợi nhuận gộp giảm dần. Giá trị bằng nhau cùng hạng. Chỉ xếp các tháng có sự kiện và chỉ xếp lợi nhuận khi đủ giá vốn cho phạm vi lọc.\n\n| Tháng | Hạng doanh thu | Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) | Hạng lợi nhuận |\n| --- | --- | --- | --- | --- | --- |\n| 2026-01 | 1 | 95.000 | — | — | — |\n\n**Thiếu dữ liệu giá vốn**. Chưa đủ dữ liệu để so sánh thứ hạng lợi nhuận của các tháng trong phạm vi này.\n\n**Giới hạn.** Bảng cơ cấu bên dưới chỉ mô tả đóng góp doanh thu của từng danh mục. Số liệu không đủ để quy sự chênh lệch lợi nhuận cho riêng một danh mục hoặc suy ra xu hướng thực tế.\n\n**Doanh thu thuần theo danh mục và tháng (VND)**\n\n| Tháng | Điện gia dụng |\n| --- | --- |\n| 2026-01 | 95.000 |\n",
+      "fixture_version": "sha256:06be9c549f7739031c10ed6f605b5c10f462f5644fabafd410ac295378251a6a"
+    }
+  },
+  "supplemental": {
+    "test_equal_regions_are_all_named_and_empty_selection_has_no_ranking": {
+      "pytest_node": "tests/test_analysis.py::test_equal_regions_are_all_named_and_empty_selection_has_no_ranking",
+      "status": "PASS",
+      "tied_regional_excerpt": "Khu vực nào có doanh thu thuần cao nhất?\n\nDoanh thu thuần = tổng tiền bán sau chiết khấu − tổng tiền hoàn, nhóm theo khu vực của đơn gốc và lọc theo ngày sự kiện.\n\n| Khu vực | Doanh thu thuần (VND) |\n| --- | --- |\n| Miền Bắc | 95.000 |\n| Miền Nam | 95.000 |\n\nMiền Bắc, Miền Nam đồng hạng cao nhất với **95.000 đồng**.\n\n**Giới hạn.** Thứ hạng phản ánh dữ liệu giả lập trong phạm vi lọc, chưa tính quy mô thị trường hoặc dân số từng khu vực.",
+      "empty_selection": "**Bộ dữ liệu.** Dữ liệu bán lẻ giả lập.\n\n**Phạm vi áp dụng cho các câu hỏi.** Từ 2026-01-01 đến 2026-01-31, tính cả hai đầu ngày. Danh mục Điện gia dụng. Khu vực rỗng.\n\n| Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) | Số đơn hoàn thành |\n| --- | --- | --- | --- |\n| 0 | 0 | 0 | 0 |\n\nKhông có sự kiện bán hoặc trả trong phạm vi lọc."
+    },
+    "test_known_category_gets_profit_explanation_after_filtering": {
+      "pytest_node": "tests/test_analysis.py::test_known_category_gets_profit_explanation_after_filtering",
+      "status": "PASS",
+      "selected_category": "Điện gia dụng",
+      "analysis": "**Bộ dữ liệu.** Dữ liệu bán lẻ giả lập.\n\n**Phạm vi áp dụng cho các câu hỏi.** Từ 2026-01-01 đến 2026-01-31, tính cả hai đầu ngày. Danh mục Điện gia dụng. Khu vực Miền Bắc.\n\n| Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) | Số đơn hoàn thành |\n| --- | --- | --- | --- |\n| 70.000 | 40.000 | 30.000 | 1 |\n\n## 1. Doanh thu thuần cao nhất ở tháng nào và biến động ra sao?\n\nCộng tiền bán sau chiết khấu và tiền hoàn có dấu theo tháng của ngày sự kiện. Mức thay đổi là doanh thu tháng đang xem trừ tháng liền trước.\n\n| Tháng | Doanh thu thuần (VND) | Thay đổi (VND) |\n| --- | --- | --- |\n| 2026-01 | 70.000 | — |\n\nTháng dẫn đầu là 2026-01, đạt **70.000 đồng**.\n\n**Giới hạn.** Tháng có dữ liệu được xét dẫn đầu. Tháng trống có giá trị 0 trong bảng. Khi lọc lẻ ngày, tháng đầu hoặc cuối có thể chỉ gồm một phần tháng.\n\n## 2. Danh mục nào dẫn đầu doanh thu và lợi nhuận gộp?\n\nTổng hợp theo danh mục của dòng bán gốc. Lợi nhuận gộp bằng doanh thu thuần trừ giá vốn ròng trong cùng danh mục.\n\n| Danh mục | Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) |\n| --- | --- | --- | --- |\n| Điện gia dụng | 70.000 | 40.000 | 30.000 |\n\nĐiện gia dụng dẫn đầu doanh thu thuần với **70.000 đồng**. Điện gia dụng dẫn đầu lợi nhuận gộp với **30.000 đồng**.\n\n**Giới hạn.** Đây là số tuyệt đối của bộ giả lập. Một nhóm có thể giữ lợi nhuận đã biết dù phạm vi rộng hơn thiếu giá vốn.\n\n## 3. Khu vực nào có doanh thu thuần cao nhất?\n\nDoanh thu thuần = tổng tiền bán sau chiết khấu − tổng tiền hoàn, nhóm theo khu vực của đơn gốc và lọc theo ngày sự kiện.\n\n| Khu vực | Doanh thu thuần (VND) |\n| --- | --- |\n| Miền Bắc | 70.000 |\n\nMiền Bắc dẫn đầu với **70.000 đồng**.\n\n**Giới hạn.** Thứ hạng phản ánh dữ liệu giả lập trong phạm vi lọc, chưa tính quy mô thị trường hoặc dân số từng khu vực.\n\n## 4. Hoàn trả làm giảm doanh thu từng tháng bao nhiêu?\n\nCộng SALE sau chiết khấu và lấy độ lớn của tổng RETURN trong từng tháng. Doanh thu thuần bằng tiền bán trừ khoản hoàn.\n\n| Tháng | Tiền bán (VND) | Khoản hoàn (VND) | Doanh thu thuần (VND) |\n| --- | --- | --- | --- |\n| 2026-01 | 70.000 | 0 | 70.000 |\n\nDo hoàn trả, doanh thu tháng 2026-01 giảm 0 đồng.\n\n**Giới hạn.** Hoàn trả được ghi vào ngày trả. Tháng bán của đơn gốc có thể nằm ngoài kỳ lọc hiện tại.\n\n## 5. Thứ hạng doanh thu và lợi nhuận theo tháng có giống nhau?\n\nXếp riêng theo doanh thu thuần và lợi nhuận gộp giảm dần. Giá trị bằng nhau cùng hạng. Chỉ xếp các tháng có sự kiện và chỉ xếp lợi nhuận khi đủ giá vốn cho phạm vi lọc.\n\n| Tháng | Hạng doanh thu | Doanh thu thuần (VND) | Giá vốn ròng (VND) | Lợi nhuận gộp (VND) | Hạng lợi nhuận |\n| --- | --- | --- | --- | --- | --- |\n| 2026-01 | 1 | 70.000 | 40.000 | 30.000 | 1 |\n\nThứ hạng doanh thu thuần và lợi nhuận gộp theo tháng giống nhau trong phạm vi lọc. Danh mục dẫn đầu doanh thu ở tháng 2026-01 là Điện gia dụng (70.000 đồng).\n\n**Giới hạn.** Bảng cơ cấu bên dưới chỉ mô tả đóng góp doanh thu của từng danh mục. Số liệu không đủ để quy sự chênh lệch lợi nhuận cho riêng một danh mục hoặc suy ra xu hướng thực tế.\n\n**Doanh thu thuần theo danh mục và tháng (VND)**\n\n| Tháng | Điện gia dụng |\n| --- | --- |\n| 2026-01 | 70.000 |"
+    }
+  },
+  "main": {
+    "dataset": "c01-synthetic-v1 (seed 42)",
+    "filters": {
+      "start_date": "2026-01-01",
+      "end_date": "2026-03-31"
+    },
+    "reconciliation_rows": 55,
+    "totals": {
+      "group": null,
+      "net_revenue_vnd": 444721500,
+      "net_cost_vnd": 307231050,
+      "gross_profit_vnd": 137490450,
+      "completed_orders": 90,
+      "event_count": 292,
+      "missing_cost_events": 0,
+      "status": "OK"
+    },
+    "groups": {
+      "month": [
+        {
+          "group": "2026-01",
+          "net_revenue_vnd": 148983500,
+          "net_cost_vnd": 107050850,
+          "gross_profit_vnd": 41932650,
+          "completed_orders": 30,
+          "event_count": 95,
+          "missing_cost_events": 0,
+          "status": "OK"
+        },
+        {
+          "group": "2026-02",
+          "net_revenue_vnd": 153216500,
+          "net_cost_vnd": 101799850,
+          "gross_profit_vnd": 51416650,
+          "completed_orders": 30,
+          "event_count": 99,
+          "missing_cost_events": 0,
+          "status": "OK"
+        },
+        {
+          "group": "2026-03",
+          "net_revenue_vnd": 142521500,
+          "net_cost_vnd": 98380350,
+          "gross_profit_vnd": 44141150,
+          "completed_orders": 30,
+          "event_count": 98,
+          "missing_cost_events": 0,
+          "status": "OK"
+        }
+      ],
+      "category": [
+        {
+          "group": "Văn phòng phẩm",
+          "net_revenue_vnd": 88444000,
+          "net_cost_vnd": 60606700,
+          "gross_profit_vnd": 27837300,
+          "completed_orders": 44,
+          "event_count": 50,
+          "missing_cost_events": 0,
+          "status": "OK"
+        },
+        {
+          "group": "Điện gia dụng",
+          "net_revenue_vnd": 127131500,
+          "net_cost_vnd": 87850550,
+          "gross_profit_vnd": 39280950,
+          "completed_orders": 62,
+          "event_count": 91,
+          "missing_cost_events": 0,
+          "status": "OK"
+        },
+        {
+          "group": "Đồ bếp",
+          "net_revenue_vnd": 148462000,
+          "net_cost_vnd": 103191150,
+          "gross_profit_vnd": 45270850,
+          "completed_orders": 67,
+          "event_count": 88,
+          "missing_cost_events": 0,
+          "status": "OK"
+        },
+        {
+          "group": "Đồ gia dụng",
+          "net_revenue_vnd": 80684000,
+          "net_cost_vnd": 55582650,
+          "gross_profit_vnd": 25101350,
+          "completed_orders": 45,
+          "event_count": 63,
+          "missing_cost_events": 0,
+          "status": "OK"
+        }
+      ],
+      "region": [
+        {
+          "group": "Miền Bắc",
+          "net_revenue_vnd": 143315500,
+          "net_cost_vnd": 98920150,
+          "gross_profit_vnd": 44395350,
+          "completed_orders": 30,
+          "event_count": 102,
+          "missing_cost_events": 0,
+          "status": "OK"
+        },
+        {
+          "group": "Miền Nam",
+          "net_revenue_vnd": 144841000,
+          "net_cost_vnd": 102575050,
+          "gross_profit_vnd": 42265950,
+          "completed_orders": 30,
+          "event_count": 93,
+          "missing_cost_events": 0,
+          "status": "OK"
+        },
+        {
+          "group": "Miền Trung",
+          "net_revenue_vnd": 156565000,
+          "net_cost_vnd": 105735850,
+          "gross_profit_vnd": 50829150,
+          "completed_orders": 30,
+          "event_count": 97,
+          "missing_cost_events": 0,
+          "status": "OK"
+        }
+      ]
+    },
+    "monthly_refund_sql": "SELECT substr(date, 1, 7) AS month, SUM(amount) AS sales_vnd, SUM(refund) AS refunds_vnd\nFROM (\n    SELECT o.date, l.qty * l.unit_price - l.discount_vnd AS amount, 0 AS refund\n    FROM orders o JOIN lines l USING(order_id) WHERE o.status = 'COMPLETED'\n    UNION ALL\n    SELECT r.date, 0 AS amount, r.refund_vnd\n    FROM returns r JOIN lines l USING(line_id) JOIN orders o USING(order_id) WHERE o.status = 'COMPLETED'\n)\nGROUP BY month ORDER BY month",
+    "sales_and_refunds_by_month": [
+      {
+        "month": "2026-01",
+        "sales_vnd": 155106500,
+        "refunds_vnd": 6123000
+      },
+      {
+        "month": "2026-02",
+        "sales_vnd": 164846250,
+        "refunds_vnd": 11629750
+      },
+      {
+        "month": "2026-03",
+        "sales_vnd": 146880500,
+        "refunds_vnd": 4359000
+      }
+    ],
+    "category_revenue_by_month": {
+      "2026-01": {
+        "Văn phòng phẩm": 41671250,
+        "Điện gia dụng": 24492250,
+        "Đồ bếp": 47468250,
+        "Đồ gia dụng": 35351750
+      },
+      "2026-02": {
+        "Văn phòng phẩm": 31540250,
+        "Điện gia dụng": 54100250,
+        "Đồ bếp": 54878000,
+        "Đồ gia dụng": 12698000
+      },
+      "2026-03": {
+        "Văn phòng phẩm": 15232500,
+        "Điện gia dụng": 48539000,
+        "Đồ bếp": 46115750,
+        "Đồ gia dụng": 32634250
+      }
+    },
+    "report": "docs/analysis.md"
+  }
+}

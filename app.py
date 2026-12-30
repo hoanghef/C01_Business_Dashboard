@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from src.analysis import number, render_analysis
 from src.database import OutputUnavailable, default_output_dir, open_readonly, published_output
 from src.metrics import calculate_kpis, list_events
 from src.reconcile import MATCH, MISMATCH, MISSING_COST, reconcile_kpis, report_row, scope_label, sql_kpis
@@ -54,10 +55,6 @@ def render_filters(connection, output_dir):
         selected_regions = st.multiselect("Khu vực", regions, key="regions")
         st.caption("Tính cả hai đầu ngày. Danh mục hoặc khu vực để trống sẽ không chọn sự kiện nào.")
     return dict(start_date=start, end_date=end, categories=selected_categories, regions=selected_regions)
-
-
-def number(value):
-    return "—" if value is None else f"{value:,}".replace(",", ".")
 
 
 def show_cards(total):
@@ -155,7 +152,7 @@ def show_reconciliation(rows, events, sql_sources):
                 st.info("Không có dòng nguồn phù hợp trong phạm vi truy vết.")
 
 
-def show_dashboard(total, groups, events, reconciliation, sql_sources):
+def show_dashboard(total, groups, events, reconciliation, sql_sources, filters):
     show_cards(total)
     st.subheader("Xu hướng theo tháng")
     st.plotly_chart(monthly_chart(groups["month"]), key="monthly_chart", width="stretch")
@@ -176,6 +173,12 @@ def show_dashboard(total, groups, events, reconciliation, sql_sources):
                           hide_index=True, width="stretch")
 
     show_reconciliation(reconciliation, events, sql_sources)
+
+    with st.expander("Phân tích"):
+        if sql_sources:
+            st.info("Có sai lệch trong phạm vi lọc. Kiểm tra phần Đối soát trước khi dùng kết luận nghiệp vụ.")
+        else:
+            st.markdown(render_analysis(total, groups, events, filters))
 
     st.subheader("Chi tiết bán và trả hàng")
     frame = pd.DataFrame(events, columns=list(EVENT_COLUMNS)).rename(columns=EVENT_COLUMNS)
@@ -220,7 +223,7 @@ def main():
     except (OSError, sqlite3.Error):
         st.warning("Không đọc được SQLite. Hãy kiểm tra đầu ra pipeline rồi bấm Làm mới dữ liệu.")
         return
-    show_dashboard(total, groups, events, reconciliation, sql_sources)
+    show_dashboard(total, groups, events, reconciliation, sql_sources, filters)
 
 
 if __name__ == "__main__":

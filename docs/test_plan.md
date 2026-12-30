@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử C01
 
-TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 09 xác nhận TC13–TC14 và chạy hồi quy TC01–TC12. TC15–TC16 vẫn ở trạng thái `NOT_RUN`.
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 10 xác nhận TC15–TC16 trên cả dashboard lẫn báo cáo được tạo từ bộ mẫu và chạy hồi quy TC01–TC14.
 
 ## Bộ dữ liệu dùng lại
 
@@ -45,8 +45,8 @@ Các thư mục dưới `data/fixtures/` chứa bộ CSV độc lập và `expec
 | TC12 | US06 | Kỳ không có dữ liệu | Nạp `ky_trong`, giữ lịch tháng 3 và chọn tháng 3. | 0 hoặc không có dữ liệu, không lỗi. Giao diện hiển thị 0 kèm thông báo kỳ trống. | Kết quả AppTest của KPI, biểu đồ, bảng sự kiện và thông báo. | `PASS` |
 | TC13 | US07 | Tổng theo danh mục | Nạp bộ B và đối soát doanh thu tháng 1 theo danh mục, sau đó tính tổng trực tiếp trong cùng phạm vi. | Khớp tổng chung. `70.000 + 50.000 = 120.000`. | Bảng theo danh mục, tổng chung và sai lệch bằng 0. | `PASS` |
 | TC14 | US07 | Sai lệch 1.000 | Dùng doanh thu tháng 1 của bộ A. Giữ kết quả SQL ở 95.000 và chỉ sửa bản sao kết quả ứng dụng dùng để đối soát thành 96.000. Chạy đối soát. | Báo sai lệch, không đánh dấu đạt. Kết quả đối soát hiển thị `+1.000` đồng và **Không khớp**. | Bản ghi hai đầu vào so sánh, dấu sai lệch, trạng thái đối soát và kết quả ca. | `PASS` |
-| TC15 | US08 | Câu hỏi khu vực doanh thu cao | Nạp bộ A và thêm O02 hoàn thành trong tháng 1 ở `Miền Nam`, có một dòng mang về 80.000. Chọn tháng 1, tất cả khu vực và danh mục rồi xếp doanh thu thuần. | Có phép tính và bộ lọc. `Miền Bắc` dẫn đầu với 95.000 so với 80.000 của `Miền Nam`. | Trích báo cáo có số liệu, xếp hạng, công thức và phạm vi lọc. | `NOT_RUN` |
-| TC16 | US08 | Không có dữ liệu chi phí | Nạp bộ A với `cost` trống trên `L01`. Xem dashboard và báo cáo tháng 1. | Không tuyên bố lợi nhuận. Doanh thu và số đơn vẫn có thể công bố, kèm cảnh báo thiếu giá vốn. | Ảnh hoặc trích báo cáo có cảnh báo và ô lợi nhuận trống. | `NOT_RUN` |
+| TC15 | US08 | Câu hỏi khu vực doanh thu cao | Nạp bộ A và thêm O02 hoàn thành trong tháng 1 ở `Miền Nam`, có một dòng mang về 80.000. Chọn tháng 1, tất cả khu vực và danh mục rồi xếp doanh thu thuần. | Có phép tính và bộ lọc. `Miền Bắc` dẫn đầu với 95.000 so với 80.000 của `Miền Nam`. | Bảng xếp hạng và kết luận thực tế từ AppTest và báo cáo. | `PASS` |
+| TC16 | US08 | Không có dữ liệu chi phí | Nạp `thieu_cost` với `cost` trống trên `L01`. Xem dashboard và báo cáo tháng 1. | Không tuyên bố lợi nhuận. Doanh thu và số đơn vẫn có thể công bố, kèm cảnh báo thiếu giá vốn. | Giá trị KPI trên UI và văn bản báo cáo sinh từ bộ mẫu. | `PASS` |
 
 TC14 kiểm tra khả năng phát hiện sai lệch. Ca kiểm thử được ghi `PASS` khi ứng dụng báo đúng **Không khớp** và sai lệch **+1.000 đồng**. Bản ghi đối soát bị làm lệch vẫn phải mang trạng thái **Không khớp**. Sau ca này, bỏ bản sao có số liệu sửa và kiểm tra lại trên kết quả gốc.
 
@@ -137,6 +137,22 @@ Bộ chính có **55 dòng đối soát** ở tổng, theo tháng, theo danh m�
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q tests/test_reconcile.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+### Kết quả thực thi Prompt 10
+
+[Bảng kết quả](../evidence/test_results.csv) giữ lịch sử TC01–TC14. [Minh chứng phân tích](../evidence/prompt10_analysis.json) ghi bộ lọc, dữ liệu và câu chữ từ dashboard và báo cáo, cùng kết quả đối chiếu [bản chụp bộ chính](analysis.md) với truy vấn SQLite. `code_sha` của TC15–TC16 nhận diện blob `src/analysis.py` đã chạy.
+
+| Ca | Kết quả thực tế | Hàm kiểm tra |
+| --- | --- | --- |
+| TC15 | Bản sao bộ A thêm đơn O02 của Miền Nam. Với tháng 1 và toàn bộ danh mục, khu vực, bảng và kết luận của cả hai đầu ra cùng ghi Miền Bắc 95.000 đồng, Miền Nam 80.000 đồng. Công thức và bộ lọc được lưu trong minh chứng. | `test_tc15_region_ranking_and_conclusion_agree_in_ui_and_report` |
+| TC16 | Trên `thieu_cost`, UI và báo cáo tháng 1 cùng ghi 95.000 đồng doanh thu, 1 đơn và cảnh báo **Thiếu dữ liệu giá vốn**. Hai chỉ số chi phí và lợi nhuận để trống với dấu `—`. Báo cáo ghi chưa đủ dữ liệu để kết luận về lợi nhuận. | `test_tc16_missing_cost_is_disclosed_in_ui_and_business_report` |
+
+Kiểm tra thêm xác nhận kết luận đồng hạng liệt kê đủ khu vực, chọn rỗng không sinh thứ hạng và lọc riêng nhóm đủ giá vốn vẫn có kết luận lợi nhuận. Tái tạo báo cáo bộ chính cho nội dung trùng bản lưu. Toàn bộ **53 ca pytest** đạt, gồm hồi quy TC01–TC14.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_analysis.py
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 

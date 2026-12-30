@@ -1,6 +1,6 @@
 # C01 — Xây dựng bảng điều khiển phân tích hoạt động kinh doanh
 
-Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline làm sạch CSV và nạp SQLite (US01–US04). Dashboard Streamlit hiển thị KPI, biểu đồ Plotly và chi tiết bán/trả với bộ lọc tương tác (US05–US06), kèm đối soát KPI bằng SQL độc lập (US07).
+Dự án thực tập phân tích dữ liệu bán lẻ giả lập. Pipeline làm sạch CSV và nạp SQLite (US01–US04). Dashboard Streamlit hiển thị KPI, biểu đồ Plotly và chi tiết bán/trả (US05–US06), đối soát KPI bằng SQL độc lập (US07) và trả lời năm câu hỏi nghiệp vụ theo bộ lọc (phần phân tích của US08).
 
 ## Sinh dữ liệu giả lập
 
@@ -48,7 +48,7 @@ Get-Content -LiteralPath (Join-Path $outputDir 'quality_report.json') -Encoding 
 
 Chỉ dùng đầu ra của lần chạy khi báo cáo ghi `SUCCESS`. Pipeline tạo SQLite trong thư mục tạm, bật khóa ngoại trên kết nối ghi, chạy `PRAGMA foreign_key_check` và so số dòng với dữ liệu đã làm sạch. Nếu sai lược đồ đầu vào hoặc nạp SQLite thất bại, báo cáo ghi `FAILED` và giữ nguyên CSV cùng SQLite của lần hoàn tất trước đó. Nếu lần chạy bị ngắt trong lúc xuất, báo cáo có thể còn `IN_PROGRESS`. Tệp `returns.csv` chỉ có tiêu đề hợp lệ được đọc như bảng rỗng.
 
-Chạy lại TC01–TC14 và các kiểm tra bổ sung bằng `.\.venv\Scripts\python.exe -m pytest -q`. Xem kết quả thực tế trong [kế hoạch kiểm thử](docs/test_plan.md).
+Chạy lại TC01–TC16 và các kiểm tra bổ sung bằng `.\.venv\Scripts\python.exe -m pytest -q`. Xem kết quả thực tế trong [kế hoạch kiểm thử](docs/test_plan.md).
 
 ### Xem chi tiết O01 và tổng doanh thu thuần
 
@@ -162,6 +162,27 @@ if ($LASTEXITCODE -ne 0) { throw 'Pipeline bộ B thất bại' }
 
 Cộng lại `fact_events` chỉ kiểm tra phép tổng hợp trên các sự kiện đã tạo. Nếu pipeline tạo sai ngày hoặc ghi trùng một dòng bán, hai phép tính dựa trên cùng `fact_events` có thể cùng cho kết quả sai. [SQL đối soát](sql/reconcile.sql) tính lại tiền bán từ `orders`, `lines`, `products` và tiền hoàn từ `returns` cùng dòng gốc. Nó đếm đơn duy nhất trong nhánh bán trên từng phạm vi, kể cả tổng. [Minh chứng đối soát](evidence/prompt09_reconciliation.json) ghi kết quả bộ chính, TC13 và phép thử sai lệch TC14 trên bản sao KPI trong bộ nhớ.
 
+## Xem và tái lập phân tích nghiệp vụ
+
+Mở phần **Phân tích** trên dashboard. Các bảng và kết luận dùng cùng ngày, danh mục và khu vực đang chọn. Nếu phạm vi thiếu giá vốn, phần này giữ doanh thu và số đơn, để trống giá vốn ròng và lợi nhuận gộp của nhóm bị ảnh hưởng, đồng thời ghi rõ khi chưa thể kết luận về lợi nhuận. Phần phân tích và lệnh tạo báo cáo dùng cùng quy tắc. Khi phát hiện sai lệch, hãy kiểm tra **Đối soát** trước khi dùng kết luận.
+
+[Báo cáo bộ chính](docs/analysis.md) là bản chụp của `c01-synthetic-v1`, seed `42`, từ 01/01 đến 31/03/2026, gồm mọi danh mục và khu vực. Từ thư mục gốc, tạo lại báo cáo ở phạm vi đó và dùng bộ O01 riêng cho minh họa hoàn khác tháng:
+
+```powershell
+$analysisRun = Join-Path ([IO.Path]::GetTempPath()) ("c01-analysis-" + [guid]::NewGuid())
+$main = Join-Path $analysisRun 'main'
+$o01 = Join-Path $analysisRun 'o01'
+.\.venv\Scripts\python.exe -m src.pipeline --output-dir $main
+if ($LASTEXITCODE -ne 0) { throw 'Pipeline bộ chính thất bại' }
+.\.venv\Scripts\python.exe -m src.pipeline --input-dir data/fixtures/o01_tra_khac_thang --output-dir $o01
+if ($LASTEXITCODE -ne 0) { throw 'Pipeline bộ mẫu thất bại' }
+.\.venv\Scripts\python.exe -m src.analysis --output-dir $main --o01-output-dir $o01 --dataset 'c01-synthetic-v1 (seed 42)' --start-date 2026-01-01 --end-date 2026-03-31 --report docs/analysis.md
+```
+
+Khi dùng bộ khác, đổi `--output-dir` sang thư mục có đầu ra pipeline tương ứng và đặt `--dataset` để ghi phiên bản hoặc tên bộ mẫu. Lặp `--category` hoặc `--region` để chọn nhiều giá trị. Có thể bỏ `--o01-output-dir` để xuất báo cáo riêng theo bộ lọc. Dùng `--report` với đường dẫn tệp Markdown cần ghi, hoặc bỏ tham số để in báo cáo.
+
+Ví dụ truy vết TC15. Chọn tháng 1 và tất cả danh mục, khu vực trong bộ mẫu A có thêm O02. O01 thuộc Miền Bắc có 190.000 đồng tiền bán sau chiết khấu và hoàn 95.000 đồng trong tháng 1, còn 95.000 đồng thuần. O02 thuộc Miền Nam có 80.000 đồng tiền bán và 0 đồng hoàn. Bảng xếp hạng và kết luận vì vậy cùng ghi Miền Bắc dẫn trước. Chạy `.\.venv\Scripts\python.exe -m pytest -q tests/test_analysis.py` để tái lập TC15–TC16. [Minh chứng phân tích](evidence/prompt10_analysis.json) ghi bảng, kết luận và báo cáo của các bộ mẫu.
+
 ## Tài liệu phân tích và thiết kế
 
 - [Yêu cầu, tiêu chí chấp nhận và kế hoạch 20 ngày](docs/requirements.md)
@@ -169,6 +190,7 @@ Cộng lại `fact_events` chỉ kiểm tra phép tổng hợp trên các sự k
 - [Từ điển dữ liệu](docs/data_dictionary.md)
 - [Thiết kế mô hình, luồng xử lý và đối soát](docs/design.md)
 - [Kế hoạch kiểm thử và minh chứng](docs/test_plan.md)
+- [Phân tích năm câu hỏi từ bộ dữ liệu chính](docs/analysis.md)
 
 ## Cài đặt và chạy trên Windows
 
