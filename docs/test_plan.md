@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử C01
 
-TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 05 đã chạy TC05–TC08 và kiểm tra hồi quy TC01–TC04 trên các bộ mẫu riêng. TC09–TC16 vẫn ở trạng thái `NOT_RUN`.
+TC01–TC16 giữ mã, tình huống và kết quả mong đợi của mục 9 trong đề. Prompt 06 đã xác nhận lại TC01–TC08 trên bộ mẫu riêng và lưu minh chứng cho từng ca. TC09–TC16 vẫn ở trạng thái `NOT_RUN`.
 
 ## Bộ dữ liệu dùng lại
 
@@ -85,6 +85,12 @@ Trên bộ chính `c01-synthetic-v1` seed `42`, hai lần chạy cùng đầu ra
 .\.venv\Scripts\python.exe -m src.pipeline
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+
+### Minh chứng xác nhận tuần 2 (Prompt 06)
+
+[Bảng kết quả TC01–TC08](../evidence/test_results.csv) ghi lệnh, kết quả mong đợi, kết quả thực tế, thời điểm và phiên bản dữ liệu cho từng ca. Cột `evidence_key` chỉ tới mục `cases.TCxx` tương ứng trong [kết quả chạy và truy vấn SQLite](../evidence/week2_run.json). Tệp JSON còn lưu số dòng theo bảng, giá trị kiểm tra khóa ngoại, dấu vết cách ly, checksum và mẫu O01 trả khác tháng. Phiên bản mã thực thi là `b38fe013d3e2ddc76a1cc6e3e52153ede3c68980`. Commit bổ sung minh chứng có SHA riêng.
+
+Pipeline chạy trên bộ chính và 10 bộ mẫu với thư mục đầu ra tạm. TC02 trả mã 2 đúng như mong đợi. Các ca TC01–TC08 đều đạt, và pytest ghi nhận 21 ca đạt. Xem [báo cáo tuần 2 và hướng dẫn demo](weekly/week2.md) để chạy lại O01 và truy vết `L_ERR_PRODUCT`.
 
 ## Ca bổ sung của nhóm
 

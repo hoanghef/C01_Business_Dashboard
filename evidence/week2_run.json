@@ -1,0 +1,536 @@
+{
+  "started_at": "2026-12-30T11:10:18+07:00",
+  "code_sha": "b38fe013d3e2ddc76a1cc6e3e52153ede3c68980",
+  "python": "3.13.17",
+  "sqlite": "3.50.4",
+  "pytest_version": "9.2.0",
+  "commands": {
+    "pytest": ".\\.venv\\Scripts\\python.exe -m pytest -q --junitxml $xml",
+    "pipeline": ".\\.venv\\Scripts\\python.exe -m src.pipeline --input-dir $inputDir --output-dir $out"
+  },
+  "pytest": {
+    "exit_code": 0,
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "fixture_version_method": "SHA-256 của JSON chuẩn hóa (khóa theo tên CSV, giá trị là SHA-256 của CSV sau khi chuyển CRLF thành LF).",
+  "source_snapshot": {
+    "files_checked": 69,
+    "before_sha256": "7b1a20cb75181e02ae8750277da99e4bc0b32dc9ca1b8fb229e3ec0e00bd8062",
+    "after_sha256": "7b1a20cb75181e02ae8750277da99e4bc0b32dc9ca1b8fb229e3ec0e00bd8062",
+    "changed_paths": []
+  },
+  "fixture_runs": {
+    "a_o01_cung_thang": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c",
+      "sqlite_created": true
+    },
+    "b_o01_hai_dong": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:d494f4900f3dafccc913e8edbc19e9ce112be00898913a95589301f57823b18a",
+      "sqlite_created": true
+    },
+    "c_o01_tra_hai_luot": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:5cbdee4528e8447bce5139423cd121ae5ddd42faa198a1a2702ace899bde500a",
+      "sqlite_created": true
+    },
+    "don_huy": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:5de0d3a0d9043349f0b4b451bcbbe3c52988f4dd066648bf5ab9365448c95ba2",
+      "sqlite_created": true
+    },
+    "ky_trong": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:4d6975097dafdf3074b299a743d6b1876018d6e4876d910b625fff5518ac8b7c",
+      "sqlite_created": true
+    },
+    "o01_tra_khac_thang": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:0599327e2b177439635061fe7fa5cd8abf9c27d4b408ebbf34599c2e28b089b3",
+      "sqlite_created": true
+    },
+    "san_pham_khong_ton_tai": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:98cedda74e6859ad84d5ad43d45ce7378effc6da1fd4ffbe7f3fe78443c56776",
+      "sqlite_created": true
+    },
+    "thieu_cost": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:06be9c549f7739031c10ed6f605b5c10f462f5644fabafd410ac295378251a6a",
+      "sqlite_created": true
+    },
+    "thieu_order_id": {
+      "pipeline_exit_code": 2,
+      "pipeline_status": "FAILED",
+      "fixture_version": "sha256:92b98aec2f1ab94e96de2e29cf9913d8cfcd673dada85b2b22bdfa1d39312fef",
+      "sqlite_created": false
+    },
+    "trung_line_id": {
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "fixture_version": "sha256:9d72b744036948c4eee262d0300ecfeca3a2cb4e07d46f0332103019a22bca6f",
+      "sqlite_created": true
+    }
+  },
+  "main": {
+    "pipeline_exit_code": 0,
+    "pipeline_status": "SUCCESS",
+    "dataset_version": "c01-synthetic-v1",
+    "seed": 42,
+    "tables": {
+      "orders": {
+        "read": 100,
+        "kept": 100,
+        "rejected": 0,
+        "sqlite": 100
+      },
+      "lines": {
+        "read": 302,
+        "kept": 300,
+        "rejected": 2,
+        "sqlite": 300
+      },
+      "products": {
+        "read": 10,
+        "kept": 10,
+        "rejected": 0,
+        "sqlite": 10
+      },
+      "returns": {
+        "read": 23,
+        "kept": 22,
+        "rejected": 1,
+        "sqlite": 22
+      },
+      "calendar": {
+        "read": 90,
+        "kept": 90,
+        "rejected": 0,
+        "sqlite": 90
+      }
+    },
+    "coverage_sql": "SELECT COUNT(DISTINCT order_id) AS orders, COUNT(DISTINCT region) AS regions, MIN(date) AS first_order, MAX(date) AS last_order FROM orders",
+    "coverage": {
+      "orders": 100,
+      "regions": 3,
+      "first_order": "2026-01-01",
+      "last_order": "2026-03-28"
+    },
+    "orders_per_month_sql": "SELECT substr(date, 1, 7) AS month, COUNT(*) AS orders FROM orders GROUP BY 1 ORDER BY 1",
+    "orders_per_month": [
+      {
+        "month": "2026-01",
+        "orders": 34
+      },
+      {
+        "month": "2026-02",
+        "orders": 33
+      },
+      {
+        "month": "2026-03",
+        "orders": 33
+      }
+    ],
+    "foreign_key_check_sql": "PRAGMA foreign_key_check",
+    "foreign_key_violations": [],
+    "events_sql": "SELECT event_type, COUNT(*) AS count, SUM(revenue_vnd) AS subtotal_vnd FROM fact_events GROUP BY event_type ORDER BY event_type",
+    "events": [
+      {
+        "event_type": "RETURN",
+        "count": 22,
+        "subtotal_vnd": -22111750
+      },
+      {
+        "event_type": "SALE",
+        "count": 270,
+        "subtotal_vnd": 466833250
+      }
+    ],
+    "net_revenue_vnd": 444721500,
+    "raw_csv_sha256": {
+      "orders.csv": "d53cc0b188be96caa9b95eac53c8075ab9622ffccf155d123b7d59b5032f0339",
+      "lines.csv": "67d7d16beb07a51d7f856558cfc9d42943c1c2e752f0ac6cdb73ddcb5e7815d3",
+      "products.csv": "65cda7765b484a63cda2b3525326f32231f5dff765748fecba765cd939fb8ad3",
+      "returns.csv": "b38fa031db3116fb92bc0032bc99d101a0724d41fdc88cf0a3a5b599396913f0",
+      "calendar.csv": "7722d9828ab00ea64c293826d0e3beb72ddd24e78849f77c345256a365021626"
+    },
+    "rejected_rows": [
+      {
+        "table": "lines",
+        "source_file": "lines.csv",
+        "source_line": 302,
+        "key": "L_ERR_PRODUCT",
+        "source_data": {
+          "line_id": "L_ERR_PRODUCT",
+          "order_id": "O001",
+          "product_id": "P99",
+          "qty": "1",
+          "unit_price": "50000",
+          "cost": "30000",
+          "discount_vnd": "0"
+        },
+        "extra_values": [],
+        "reasons": [
+          {
+            "code": "UNKNOWN_PRODUCT",
+            "field": "product_id"
+          }
+        ]
+      },
+      {
+        "table": "lines",
+        "source_file": "lines.csv",
+        "source_line": 303,
+        "key": "L_ERR_QTY",
+        "source_data": {
+          "line_id": "L_ERR_QTY",
+          "order_id": "O001",
+          "product_id": "P01",
+          "qty": "-1",
+          "unit_price": "50000",
+          "cost": "30000",
+          "discount_vnd": "0"
+        },
+        "extra_values": [],
+        "reasons": [
+          {
+            "code": "NEGATIVE_QTY",
+            "field": "qty"
+          }
+        ]
+      },
+      {
+        "table": "returns",
+        "source_file": "returns.csv",
+        "source_line": 24,
+        "key": "R_ERR_QTY",
+        "source_data": {
+          "return_id": "R_ERR_QTY",
+          "line_id": "L001",
+          "date": "2026-02-06",
+          "qty": "2",
+          "refund_vnd": "171000"
+        },
+        "extra_values": [],
+        "reasons": [
+          {
+            "code": "RETURN_QTY_EXCEEDS_SALE",
+            "field": "qty"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": {
+    "TC01": {
+      "pytest_node": "tests/test_validation.py::test_tc01_complete_schema",
+      "pytest_status": "PASS",
+      "fixture": "a_o01_cung_thang",
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "columns": {
+        "orders": [
+          "order_id",
+          "date",
+          "region",
+          "status",
+          "customer_id"
+        ],
+        "lines": [
+          "line_id",
+          "order_id",
+          "product_id",
+          "qty",
+          "unit_price",
+          "cost",
+          "discount_vnd"
+        ],
+        "products": [
+          "product_id",
+          "category"
+        ],
+        "returns": [
+          "return_id",
+          "line_id",
+          "date",
+          "qty",
+          "refund_vnd"
+        ],
+        "calendar": [
+          "date"
+        ]
+      },
+      "read_kept_rejected": {
+        "orders": [
+          1,
+          1,
+          0
+        ],
+        "lines": [
+          1,
+          1,
+          0
+        ],
+        "products": [
+          1,
+          1,
+          0
+        ],
+        "returns": [
+          1,
+          1,
+          0
+        ],
+        "calendar": [
+          90,
+          90,
+          0
+        ]
+      }
+    },
+    "TC02": {
+      "pytest_node": "tests/test_validation.py::test_tc02_missing_order_id",
+      "pytest_status": "PASS",
+      "fixture": "thieu_order_id",
+      "pipeline_exit_code": 2,
+      "pipeline_status": "FAILED",
+      "stderr": [
+        "orders.csv: MISSING_COLUMNS order_id",
+        "FAILED: xem <OUTPUT>\\quality_report.json."
+      ],
+      "output_files": [
+        "quality_report.json"
+      ],
+      "sqlite_created": false
+    },
+    "TC03": {
+      "pytest_node": "tests/test_validation.py::test_tc03_duplicate_line_id",
+      "pytest_status": "PASS",
+      "fixture": "trung_line_id",
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "retained_line_ids": [
+        "L11"
+      ],
+      "rejected_rows": [
+        {
+          "table": "lines",
+          "source_file": "lines.csv",
+          "source_line": 3,
+          "key": "L12",
+          "source_data": {
+            "line_id": "L12",
+            "order_id": "O01",
+            "product_id": "P02",
+            "qty": "1",
+            "unit_price": "50000",
+            "cost": "30000",
+            "discount_vnd": "0"
+          },
+          "extra_values": [],
+          "reasons": [
+            {
+              "code": "DUPLICATE_KEY",
+              "field": "line_id"
+            }
+          ]
+        },
+        {
+          "table": "lines",
+          "source_file": "lines.csv",
+          "source_line": 4,
+          "key": "L12",
+          "source_data": {
+            "line_id": "L12",
+            "order_id": "O01",
+            "product_id": "P02",
+            "qty": "1",
+            "unit_price": "50000",
+            "cost": "30000",
+            "discount_vnd": "0"
+          },
+          "extra_values": [],
+          "reasons": [
+            {
+              "code": "DUPLICATE_KEY",
+              "field": "line_id"
+            }
+          ]
+        }
+      ]
+    },
+    "TC04": {
+      "pytest_node": "tests/test_validation.py::test_tc04_unknown_product",
+      "pytest_status": "PASS",
+      "fixture": "san_pham_khong_ton_tai",
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "retained_line_ids": [
+        "L11"
+      ],
+      "rejected_rows": [
+        {
+          "table": "lines",
+          "source_file": "lines.csv",
+          "source_line": 3,
+          "key": "L12",
+          "source_data": {
+            "line_id": "L12",
+            "order_id": "O01",
+            "product_id": "P99",
+            "qty": "1",
+            "unit_price": "50000",
+            "cost": "30000",
+            "discount_vnd": "0"
+          },
+          "extra_values": [],
+          "reasons": [
+            {
+              "code": "UNKNOWN_PRODUCT",
+              "field": "product_id"
+            }
+          ]
+        }
+      ]
+    },
+    "TC05": {
+      "pytest_node": "tests/test_sqlite_revenue.py::test_tc05_two_lines_one_order",
+      "pytest_status": "PASS",
+      "fixture": "b_o01_hai_dong",
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "sql": [
+        "SELECT order_id, line_id FROM lines WHERE order_id = 'O01' ORDER BY line_id",
+        "SELECT COUNT(*) AS order_count FROM orders WHERE order_id = 'O01'"
+      ],
+      "lines": [
+        {
+          "order_id": "O01",
+          "line_id": "L11"
+        },
+        {
+          "order_id": "O01",
+          "line_id": "L12"
+        }
+      ],
+      "order_count": 1
+    },
+    "TC06": {
+      "pytest_node": "tests/test_sqlite_revenue.py::test_tc06_one_sale_two_returns",
+      "pytest_status": "PASS",
+      "fixture": "c_o01_tra_hai_luot",
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "sql": [
+        "SELECT event_date, event_id, revenue_vnd FROM fact_events WHERE order_id = 'O01' ORDER BY event_date, event_id",
+        "SELECT SUM(revenue_vnd) AS net_revenue_vnd FROM fact_events WHERE order_id = 'O01'"
+      ],
+      "events": [
+        {
+          "event_date": "2026-01-10",
+          "event_id": "SALE:L01",
+          "revenue_vnd": 190000
+        },
+        {
+          "event_date": "2026-01-20",
+          "event_id": "RETURN:R01",
+          "revenue_vnd": -95000
+        },
+        {
+          "event_date": "2026-02-05",
+          "event_id": "RETURN:R02",
+          "revenue_vnd": -95000
+        }
+      ],
+      "net_revenue_vnd": 0
+    },
+    "TC07": {
+      "pytest_node": "tests/test_sqlite_revenue.py::test_tc07_net_revenue_after_same_month_return",
+      "pytest_status": "PASS",
+      "fixture": "a_o01_cung_thang",
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "sql": [
+        "SELECT event_date, event_id, revenue_vnd FROM fact_events WHERE order_id = 'O01' ORDER BY event_date, event_id",
+        "SELECT substr(event_date, 1, 7) AS month, SUM(revenue_vnd) AS net_revenue_vnd FROM fact_events WHERE order_id = 'O01' GROUP BY 1 ORDER BY 1"
+      ],
+      "events": [
+        {
+          "event_date": "2026-01-10",
+          "event_id": "SALE:L01",
+          "revenue_vnd": 190000
+        },
+        {
+          "event_date": "2026-01-20",
+          "event_id": "RETURN:R01",
+          "revenue_vnd": -95000
+        }
+      ],
+      "monthly": [
+        {
+          "month": "2026-01",
+          "net_revenue_vnd": 95000
+        }
+      ]
+    },
+    "TC08": {
+      "pytest_node": "tests/test_sqlite_revenue.py::test_tc08_cancelled_order_has_no_revenue_event",
+      "pytest_status": "PASS",
+      "fixture": "don_huy",
+      "pipeline_exit_code": 0,
+      "pipeline_status": "SUCCESS",
+      "sql": [
+        "SELECT order_id, status FROM orders WHERE order_id = 'O01'",
+        "SELECT COUNT(*) AS event_count, COALESCE(SUM(revenue_vnd), 0) AS net_revenue_vnd FROM fact_events WHERE order_id = 'O01'"
+      ],
+      "order": {
+        "order_id": "O01",
+        "status": "CANCELLED"
+      },
+      "event_count": 0,
+      "net_revenue_vnd": 0
+    }
+  },
+  "o01_different_month": {
+    "pipeline_exit_code": 0,
+    "pipeline_status": "SUCCESS",
+    "sql": [
+      "SELECT event_date, event_id, revenue_vnd FROM fact_events WHERE order_id = 'O01' ORDER BY event_date, event_id",
+      "SELECT substr(event_date, 1, 7) AS month, SUM(revenue_vnd) AS net_revenue_vnd FROM fact_events WHERE order_id = 'O01' GROUP BY 1 ORDER BY 1"
+    ],
+    "events": [
+      {
+        "event_date": "2026-01-10",
+        "event_id": "SALE:L01",
+        "revenue_vnd": 190000
+      },
+      {
+        "event_date": "2026-02-05",
+        "event_id": "RETURN:R01",
+        "revenue_vnd": -95000
+      }
+    ],
+    "monthly": [
+      {
+        "month": "2026-01",
+        "net_revenue_vnd": 190000
+      },
+      {
+        "month": "2026-02",
+        "net_revenue_vnd": -95000
+      }
+    ]
+  }
+}
